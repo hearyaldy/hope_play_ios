@@ -97,13 +97,13 @@ test('preflight finds target problems without showing keys', async t => {
   const up = `rtmp://127.0.0.1:${server.address().port}/live`;
   assert.equal(await reachable(up), true);
   const targets = [{ type: 'rtmp', name: 'Good', url: up, key: 'secretkey1' }, { type: 'rtmp', name: 'Twice', url: up + '/', key: 'secretkey1' }, { type: 'rtmp', name: 'No key', url: up },
-    { type: 'rtmp', name: 'Down', url: 'rtmp://127.0.0.1:1/live', key: 'secretkey2' }, { type: 'file', name: 'Drive', url: 'Q:\\none\\here' }, { type: 'file', name: 'Later', url: path.join(dir, 'made', 'later') }, { type: 'srt', name: 'Off', url: '', enabled: false }];
+    { type: 'rtmp', name: 'Down', url: 'rtmp://127.0.0.1:1/live', key: 'secretkey2' }, { type: 'file', name: 'Drive', url: process.platform === 'win32' ? 'Q:\\none\\here' : '/Volumes/none-here/clip' }, { type: 'file', name: 'Later', url: path.join(dir, 'made', 'later') }, { type: 'srt', name: 'Off', url: '', enabled: false }];
   const issues = await preflight({ targets, encode: { codec: 'h264_nvenc', videoKbps: 1, audioKbps: 1 } }, { ...good, forecast: { starts: [], gaps: [], until: 0 }, others: [{ name: 'Other', targets: [{ type: 'rtmp', url: up }] }] });
   const errors = texts(issues, 'error');
   assert.ok(errors.some(x => /^Twice: another target/.test(x)));
   assert.ok(errors.some(x => /^No key: Other is already on air/.test(x)));
   assert.ok(errors.some(x => /^Down: the server does not answer/.test(x)));
-  assert.ok(errors.some(x => /^Drive: .*not available/.test(x)));
+  assert.ok(errors.some(x => /^Drive: the recording folder (is on a drive that is not available|cannot be written to)/.test(x)));
   assert.ok(errors.some(x => /^Nothing to play/.test(x)));
   assert.ok(texts(issues, 'warn').some(x => /^No key: no stream key/.test(x)));
   assert.ok(!issues.some(x => /^(Good|Later|Off)/.test(x.text)));

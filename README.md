@@ -1,14 +1,16 @@
 # Hope Play
 
-Windows desktop playout. Each channel has its own playlists, graphics, schedule and encoder targets, and all channels run at the same time.
+Desktop playout, packaged for Windows and also runnable from source on macOS. Each channel has its own playlists, graphics, schedule and encoder targets, and all channels run at the same time.
 
 See the [development plan](ROADMAP.md) for the feature roadmap.
 
 ## Start
 
-Run `Hope Play Setup <version>.exe`. It includes FFmpeg and the speech model.
+**Windows:** run `Hope Play Setup <version>.exe`. It includes FFmpeg and the speech model.
 
-From the source code: install Node.js, run `npm install` and `npm run ffmpeg`, then double-click `Hope Play.cmd`.
+From the source code:
+- **Windows:** install Node.js, run `npm install` and `npm run ffmpeg`, then double-click `Hope Play.cmd`.
+- **macOS:** install Node.js and FFmpeg (`brew install ffmpeg`), then run `npm install` and `npm start`. `npm run ffmpeg` is Windows-only (it fetches the Windows builds this project ships); FFmpeg on PATH or in `/opt/homebrew/bin` or `/usr/local/bin` is used instead. NDI, SDI (DeckLink), live capture-device inputs and in-app updates have not been set up or tested on macOS; streaming targets (RTMP/RTMPS, SRT, UDP MPEG-TS), recording and the rest of the app work the same as on Windows.
 
 1. **Add files** to the playlist, or drop them in.
 2. Open **Sections → Targets → Add target**. Choose RTMP/RTMPS, SRT, UDP MPEG-TS, NDI, SDI or a recording folder. One channel can feed several.

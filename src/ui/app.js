@@ -894,7 +894,8 @@ $('#about').onclick = async () => {
 };
 $('#addChannel').onclick = async () => { const c = await call('channel:add'); if (c) { S.channels.push(c); choose(c.id); tab = 'Setup'; showPanel(); panel(); } };
 $('#settings').onclick = async () => {
-  const r = await formDialog('Settings', [{ key: 'ffmpegDir', label: 'FFmpeg folder', type: 'folder', hint: S.tools.ffmpeg ? `In use: ${S.tools.ffmpeg}` : 'FFmpeg was not found. Choose the folder with ffmpeg.exe and ffprobe.exe.' }, { key: 'sdiFfmpeg', label: 'FFmpeg with DeckLink support, for SDI', type: 'file', filter: { name: 'ffmpeg.exe', extensions: ['exe'] }, hint: 'Standard FFmpeg downloads do not include DeckLink.' },
+  const win = S.platform === 'win32', bin = n => win ? `${n}.exe` : n;
+  const r = await formDialog('Settings', [{ key: 'ffmpegDir', label: 'FFmpeg folder', type: 'folder', hint: S.tools.ffmpeg ? `In use: ${S.tools.ffmpeg}` : `FFmpeg was not found. Choose the folder with ${bin('ffmpeg')} and ${bin('ffprobe')}.` }, { key: 'sdiFfmpeg', label: 'FFmpeg with DeckLink support, for SDI', type: 'file', filter: win ? { name: bin('ffmpeg'), extensions: ['exe'] } : { name: 'ffmpeg', extensions: ['*'] }, hint: 'Standard FFmpeg downloads do not include DeckLink.' },
     { key: 'monitorOutput', label: 'Listen to channels on', type: 'select', options: await outputs(), hint: 'Only for listening on this PC. The broadcast is not affected.' }], { monitorOutput: '', ...S.settings });
   if (!r) return; const x = await call('settings', { ffmpegDir: r.ffmpegDir || '', sdiFfmpeg: r.sdiFfmpeg || '', monitorOutput: r.monitorOutput || '' }); if (x) { const paths = ['ffmpegDir', 'sdiFfmpeg'].some(k => (r[k] || '') !== (S.settings[k] || '')); S.settings = r; S.tools = x.tools; soundOutput(); toast(paths ? 'Saved. Restart the app to use the new paths.' : 'Saved'); }
 };

@@ -45,7 +45,7 @@ test('closing for an update is not a crash, and is only trusted for a while', t 
   s.forUpdate(up, places, 1000); s = new Session(dir, 1000 + 3600000);
   assert.equal(s.updated, null); assert.deepEqual([...s.pending.keys()], ['one']);
 });
-test('other programs are refused as an update', async () => {
+test('other programs are refused as an update', { skip: process.platform !== 'win32' && 'the update mechanism is Windows-only' }, async () => {
   await assert.rejects(inspect(path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'notepad.exe')), /not a Hope Play setup/);
   await assert.rejects(inspect('Q:\\none.exe'));
 });

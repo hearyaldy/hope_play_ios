@@ -39,8 +39,11 @@ class FFSource {
     if (live) {
       const u = liveUrl(clip);
       if (clip.type === 'capture') {
-        const dev = [clip.videoDevice && `video=${clip.videoDevice}`, clip.audioDevice && `audio=${clip.audioDevice}`].filter(Boolean).join(':');
-        a.push('-f', 'dshow', '-rtbufsize', '256M', '-i', dev);
+        if (process.platform === 'darwin') a.push('-f', 'avfoundation', '-rtbufsize', '256M', '-pixel_format', 'uyvy422', '-i', `${clip.videoDevice || 'none'}:${clip.audioDevice || 'none'}`);
+        else {
+          const dev = [clip.videoDevice && `video=${clip.videoDevice}`, clip.audioDevice && `audio=${clip.audioDevice}`].filter(Boolean).join(':');
+          a.push('-f', 'dshow', '-rtbufsize', '256M', '-i', dev);
+        }
       } else {
         a.push('-fflags', '+genpts+discardcorrupt', '-analyzeduration', '1500000', '-probesize', '3000000');
         if (/^rtmp/i.test(u) && clip.listen) a.push('-listen', '1');

@@ -10,6 +10,7 @@ function compare(a, b) {
 }
 // The version in a setup file, or an error if it is something else.
 async function inspect(file) {
+  if (process.platform !== 'win32') throw new Error('Updating from inside the app only works with the Windows installer. Get the new version from source instead.');
   const out = await new Promise((ok, no) => execFile(powershell, ['-NoProfile', '-NonInteractive', '-Command', "[Console]::OutputEncoding = [Text.Encoding]::UTF8; $v = (Get-Item -LiteralPath $env:HOPE_PLAY_SETUP).VersionInfo; @($v.ProductName, $v.FileDescription, $v.FileVersion) | ForEach-Object { \"$_\".Trim() }"],
     { windowsHide: true, timeout: 20000, env: { ...process.env, HOPE_PLAY_SETUP: file } }, (e, o) => e ? no(new Error('This file cannot be read.')) : ok(o)));
   const [product, description, version] = out.split(/\r?\n/);
@@ -25,6 +26,7 @@ function folderReady(folder, setup) {
 }
 // Starts the helper and waits until it really runs, so that nothing goes off air if Windows blocks it.
 async function launch({ setup, exe, args, dir }) {
+  if (process.platform !== 'win32') throw new Error('Updating from inside the app only works with the Windows installer. Get the new version from source instead.');
   const at = n => path.join(dir, n), job = at('update.json'), ready = at('update.ready'), script = at('update.ps1');
   fs.rmSync(ready, { force: true }); fs.rmSync(at('update.go'), { force: true });
   fs.copyFileSync(path.join(__dirname, 'update.ps1'), script);
