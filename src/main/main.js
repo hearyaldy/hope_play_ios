@@ -465,6 +465,15 @@ const handlers = {
   }),
   'logs:open': () => { fs.mkdirSync(logDir(), { recursive: true }); return shell.openPath(logDir()); }
 };
+// os.freemem() counts macOS's reclaimable disk cache as used, not free, so it reads as "almost
+// full" even on an idle Mac. vm_stat's own page counts give the memory actually tied up: active,
+// wired (can't be paged out) and what the compressor holds, the same pages Activity Monitor's
+// memory view counts as used.
+function macMemoryUsed(out) {
+  const pageSize = Number((/page size of (\d+) bytes/.exec(out) || [])[1]) || 4096;
+  const pages = label => Number((new RegExp(`${label}:\\s+(\\d+)`).exec(out) || [])[1]) || 0;
+  return (pages('Pages active') + pages('Pages wired down') + pages('Pages occupied by compressor')) * pageSize;
+}
 // Load and free space for the status bar.
 let cpuWas = null;
 async function system() {
@@ -476,7 +485,11 @@ async function system() {
   roots.add(path.parse(app.getPath('userData')).root);
   const disks = await Promise.all([...roots].map(async root => { try { const s = await fs.promises.statfs(root); return { root, total: s.blocks * s.bsize, free: s.bavail * s.bsize }; } catch (e) { return { root, free: null }; } }));
   for (const d of disks) d.recording = recording.has(d.root);
-  ui('system', { cpu, memory: Math.round(100 * (1 - os.freemem() / os.totalmem())), disks });
+  let memory = Math.round(100 * (1 - os.freemem() / os.totalmem()));
+  if (process.platform === 'darwin') {
+    try { memory = Math.round(100 * macMemoryUsed(await new Promise((ok, no) => execFile('vm_stat', [], (e, o) => e ? no(e) : ok(o)))) / os.totalmem()); } catch (e) { /* keep the freemem-based estimate */ }
+  }
+  ui('system', { cpu, memory, disks });
 }
 function readImage(p) {
   if (!/\.(png|jpe?g|webp|bmp|gif)$/i.test(String(p))) throw new Error('Not a supported picture');
