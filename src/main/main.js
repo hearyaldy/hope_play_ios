@@ -487,6 +487,7 @@ else {
   app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
   app.whenReady().then(async () => {
     Menu.setApplicationMenu(null);
+    if (process.platform === 'darwin') app.dock.setIcon(path.join(__dirname, '../../assets/icon.png'));
     store = new Store(app.getPath('userData'), {
       available: () => safeStorage.isEncryptionAvailable(),
       encrypt: s => safeStorage.encryptString(s).toString('base64'), decrypt: s => safeStorage.decryptString(Buffer.from(s, 'base64'))
