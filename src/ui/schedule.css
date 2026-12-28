@@ -1,0 +1,79 @@
+/* Day timeline, dates and templates */
+.dlg.timeline {width:min(1200px,95vw);height:90vh;grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);gap:9px}
+.timeline p {margin:0}
+.tlHours {display:grid;grid-template-columns:46px minmax(0,1fr);grid-auto-rows:34px;gap:3px 6px;overflow:auto;padding:2px;align-content:start}
+.tlHours time {color:var(--dim);font-variant-numeric:tabular-nums;align-self:center}
+.tlRow {position:relative;background:#101825;border-radius:4px;overflow:hidden}
+.tlGap,.tlClip {position:absolute;inset-block:0;overflow:hidden;white-space:nowrap;font-size:12px;line-height:34px}
+.tlGap {background:repeating-linear-gradient(135deg,#4b3a1c 0 6px,#3a2e1a 6px 12px);color:#ffd18e;padding-left:6px}
+.tlClip {background:#26415f;border-left:3px solid var(--cat);border-right:1px solid #101825;cursor:grab;min-width:3px}
+.tlClip span {padding:0 5px}
+.tlClip.more {border-left-style:dotted}
+.tlClip.fixed span::before {content:"◆ ";color:var(--amber)}
+.tlClip.again {background:#5c2f3a}
+.tlClip.now {background:#7a2530}
+.tlClip.sel {outline:2px solid var(--blue);outline-offset:-2px;z-index:1}
+.tlClip.before {box-shadow:inset 4px 0 #fff}
+.tlClip.after {box-shadow:inset -4px 0 #fff}
+.tlNow {position:absolute;inset-block:0;width:2px;background:#ff5a67;z-index:2;pointer-events:none}
+.tlDetail {display:flex;align-items:center;gap:6px;min-height:44px}
+.tlDetail .grow {min-width:0;display:grid}
+.tlDetail .warn {color:var(--amber)}
+.dateGrid {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.dateGrid button {display:grid;min-height:42px;padding:3px;align-content:center}
+.dateGrid small {font-size:10px;line-height:12px;color:var(--dim)}
+.dateGrid button[aria-pressed=true] {background:var(--accent);border-color:#9cc6ff;color:#fff}
+.dateGrid button[aria-pressed=true] small {color:#dceaff}
+.dates fieldset {border:1px solid var(--line);border-radius:6px;display:grid;gap:8px}
+.dates fieldset :is(input[type=date],select) {width:auto}
+.dates p {margin:0}
+.templates {display:grid;gap:6px;max-height:55vh;overflow:auto}
+.template {display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px;align-items:center;padding:8px;background:var(--raise);border-radius:6px}
+.template > div {display:grid;min-width:0}
+@media (max-height:800px) {
+  #lists .groupTools {padding:2px 4px}
+  #lists .groupTools button {padding-block:1px}
+}
+/* Preflight */
+.preflightList {display:grid;gap:4px;max-height:55vh;overflow:auto}
+.preflightRow {display:grid;grid-template-columns:48px 92px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 8px;background:var(--raise);border-radius:5px;overflow-wrap:anywhere}
+.preflightRow .bad {color:#ff9da5}
+.preflightRow .warn {color:var(--amber)}
+#panel .item {grid-template-columns:minmax(0,1fr)}
+.titles {display:grid;gap:6px;max-height:50vh;overflow:auto;align-content:start}
+.titleRow {display:flex;gap:6px;align-items:center}
+.titleRow input {flex:1;min-width:0}
+.titleRow .show {min-width:70px}
+.titleRow .show.on {background:var(--green);color:#07120b}
+#lists .pl .plNo {flex:none;min-width:22px;padding:1px 5px;border-radius:4px;background:var(--raise);color:var(--dim);font-size:11px;font-weight:700;text-align:center}
+#lists .pl .row > b {flex:1 0 calc(100% - 46px)}
+/* Playlist buttons: icons, with the name above on hover */
+#listTools {border-top:1px solid #484b72}
+#listTools .ic {fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#toolsToggle {display:flex;align-items:center;justify-content:space-between;width:100%;padding:4px 8px;font-size:11px;font-weight:600;background:transparent;border-color:transparent;border-radius:0}
+#toolsToggle .ic {width:16px;height:16px;transition:transform .15s}
+#toolsToggle[aria-expanded=false] .ic {transform:rotate(180deg)}
+#lists #toolGrid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:0 4px 5px}
+#lists #toolGrid[hidden] {display:none}
+#lists #toolGrid button {position:relative;display:grid;place-items:center;height:30px;padding:0}
+#toolGrid .ic {width:19px;height:19px}
+#toolGrid button:is(:hover,:focus-visible)::after {content:attr(data-tip);position:absolute;bottom:calc(100% + 5px);left:0;z-index:5;padding:3px 8px;border-radius:4px;background:#e6ecf5;color:#10151d;font-size:12px;font-weight:600;white-space:nowrap;pointer-events:none;animation:tip .1s .15s backwards}
+@keyframes tip {from {opacity:0}}
+#toolGrid button:is(:nth-child(4n),:nth-child(4n+3)):is(:hover,:focus-visible)::after {left:auto;right:0}
+@media (prefers-reduced-motion:reduce) {#toolsToggle .ic {transition:none}}
+/* The channels have their own strip below the menu */
+#top {padding-bottom:0}
+#channels {margin-inline:-12px;margin-top:3px;padding:7px 12px;border-top:1px solid #365371;background:color-mix(in srgb,var(--navigation) 40%,var(--bg))}
+body[data-workspace=Multiview] #top {padding-bottom:7px}
+/* Template gallery */
+.dlg.gallery {width:min(1160px,94vw);height:88vh;grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:10px}
+.gallery p {margin:0}
+.galleryBar {justify-content:space-between;flex-wrap:wrap;gap:8px}
+.galleryBar [aria-pressed=true] {background:var(--blue);border-color:var(--blue);color:var(--bg)}
+.galleryBar input[type=color] {width:44px;height:30px;padding:2px}
+.templateGrid {display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;align-content:start;overflow-y:auto;padding:3px}
+.templateCard {display:grid;gap:6px;padding:6px;text-align:left;font-weight:600;align-content:start}
+.templateCard canvas {width:100%;height:auto;max-height:200px;object-fit:contain;display:block;border-radius:4px;background:#000}
+.templateCard:hover {border-color:var(--blue)}
+.sourceChoices button:first-child:nth-last-child(3) {grid-column:1/-1}
+.rich.paper {background:#eef1f5}

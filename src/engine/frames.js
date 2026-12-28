@@ -2,7 +2,7 @@
 // Raw YUV 4:2:0 (BT.709, limited range) frame helpers: pooling, sprites, blending, preview.
 
 class FramePool {
-  constructor(size, max = 48) { this.size = size; this.max = max; this.free = []; }
+  constructor(size, max = 64) { this.size = size; this.max = max; this.free = []; }
   get() { return this.free.pop() || Buffer.allocUnsafeSlow(this.size); }
   put(b) { if (b && b.length === this.size && this.free.length < this.max) this.free.push(b); }
 }

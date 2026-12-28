@@ -45,18 +45,32 @@ async function send() {
 }
 
 // ---------- media ----------
-async function go(dir) { mSel.clear(); mAnchor = null; if (!dir) { shelf = null; media(); return; } const r = await call('folder:list', dir); if (r) { shelf = r; find = ''; media(); } }
+async function go(dir) { mSel.clear(); mAnchor = null; if (!dir) { watchLibrary([]); shelf = null; media(); return; } const r = await call('folder:list', dir); if (r) { shelf = r; watchLibrary([dir]); find = ''; media(); } }
 async function addFolder() { const d = await call('pick:folder'); if (!d) return; if (!folders.includes(d)) { folders.push(d); store(); } go(d); }
 // Pictures load two at a time, and only for the cards you can see.
 const waiting = []; let loading = 0;
 const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { seen.unobserve(e.target); waiting.push(e.target); next(); } }), { rootMargin: '200px' });
 async function next() {
-  if (loading >= 2) return; const e = waiting.shift(); if (!e) return; if (!e.isConnected) { next(); return; }
+  if (loading >= 2) return;
+  let e;
+  do { e = waiting.shift(); } while (e && !e.isConnected);
+  if (!e) return;
   loading++;
   try {
     const p = e.dataset.path; let t = thumbs.get(p);
-    if (!t) { const info = await api.call('media:info', p); let url = ''; if (info.hasVideo) { const d = await api.call('media:frame', { path: p, at: info.image ? 0 : info.duration * .15, height: 96 }); if (d && d.length) url = URL.createObjectURL(new Blob([d], { type: 'image/jpeg' })); } t = { info, url }; thumbs.set(p, t); }
-    face(e, t);
+    if (!t) { const info = await api.call('media:info', p); let url = ''; if (info.hasVideo) { const d = await api.call('media:frame', { path: p, at: info.image ? 0 : info.duration * .15, height: 96 }); if (d && d.length) url = URL.createObjectURL(new Blob([d], { type: 'image/jpeg' })); } t = { info, url };
+      if (!e.isConnected || thumbs.has(p)) {
+        if (url) URL.revokeObjectURL(url);
+        t = thumbs.get(p);
+      } else {
+        thumbs.set(p, t);
+        if (thumbs.size > 500) {
+          const oldest = thumbs.keys().next().value, previous = thumbs.get(oldest);
+          if (previous.url) URL.revokeObjectURL(previous.url);
+          thumbs.delete(oldest);
+        }
+      } }
+    if (t) face(e, t);
   } catch (x) { e.querySelector('.pic').append(h('span', { class: 'num' }, 'Not readable')); }
   loading--; next();
 }
@@ -69,7 +83,13 @@ function media() {
   const cards = files.map((f, n) => { const e = h('button', { class: `card ${mSel.has(f.path) ? 'sel' : ''}`, title: f.path, 'data-path': f.path, draggable: true, onclick: x => pick(x, f, n), ondblclick: () => addPaths([f.path], here()), ondragstart: x => { if (!mSel.has(f.path)) pick({}, f, n); drag(() => files.filter(y => mSel.has(y.path)).map(y => y.path))(x); }, ondragend: () => { dragging = null; } }, h('span', { class: 'pic' }), h('span', { class: 'nm' }, f.name)); const t = thumbs.get(f.path); if (t) face(e, t); else seen.observe(e); return e; });
   const add = h('button', { class: 'primary', onclick: () => addPaths(files.filter(f => mSel.has(f.path)).map(f => f.path), here()) }), foot = () => { add.disabled = !mSel.size; add.textContent = mSel.size > 1 ? `Add ${mSel.size} to playlist` : 'Add to playlist'; }; foot();
   const search = h('input', { type: 'search', value: find, placeholder: 'Find in this folder', 'aria-label': 'Find in this folder', oninput: e => { find = e.target.value; media(); const s = $('#media input'); s.focus(); s.setSelectionRange(find.length, find.length); } });
-  box.replaceChildren(h('div', { class: 'head' }, h('div', { class: 'row' }, shelf && h('button', { onclick: () => go(up) }, up ? 'Up' : 'All folders'), h('b', { class: 'grow cut', title: shelf ? shelf.path : '' }, shelf ? shelf.path.split(/[\\/]/).filter(Boolean).pop() : 'Media folders'), h('button', { onclick: addFolder }, 'Add folder')), shelf && search),
+  box.querySelectorAll('.card').forEach(card => seen.unobserve(card));
+  box.replaceChildren(h('div', { class: 'head' }, h('div', { class: 'row' }, shelf && h('button', { onclick: () => go(up) }, up ? 'Up' : 'All folders'), h('b', { class: 'grow cut', title: shelf ? shelf.path : '' }, shelf ? shelf.path.split(/[\\/]/).filter(Boolean).pop() : 'Media folders'), h('button', { onclick: addFolder }, 'Add folder')), h('div', { class:'row' }, h('button', { class:'grow', id:'openLibrary', onclick:openLibrary }, 'Media library'),
+      h('button', { id:'draftRelink', onclick: () => {
+        const {items, blocks, name} = D;
+        relinkFolder({name, playlists:[D], blocks}, () => D.items === items && D.blocks === blocks,
+          result => edit({items:result.playlists[0].items, blocks:result.blocks}));
+      } }, 'Relink folder…')), shelf && search),
     h('div', { class: 'scroll' }, h('div', { class: 'cards' }, shelf ? [find ? [] : shelf.folders.map(f => dir(f.path, f.name)), cards] : folders.map(f => dir(f, f))), !shelf && !folders.length && h('div', { class: 'empty' }, h('p', null, 'Add the folders where you keep your programmes. You can then drag them into the playlist.')), shelf && !files.length && !(shelf.folders.length && !find) && h('div', { class: 'empty' }, h('p', null, find ? 'Nothing found in this folder.' : 'No video, sound or picture files here.'))),
     h('div', { class: 'foot' }, h('span', { class: 'dim num' }, shelf ? count(files.length).replace('clip', 'file') : ''), add));
 }
@@ -89,7 +109,7 @@ async function view(f) {
   }
   const facts = [info.image ? 'Picture' : dur(it ? b - a : info.duration), info.height ? `${info.width}×${info.height}` : 'Sound only', info.codec].filter(Boolean).join(', ');
   box.replaceChildren(...[h('div', { class: 'stage' }, v, img, note), h('h2', null, it ? it.title : f.name), h('p', { class: 'dim num' }, facts), it && (it.in || it.out) && h('p', { class: 'dim num' }, `Trimmed: ${fineTime(a)} to ${fineTime(b)}`),
-    h('div', { class: 'row' }, it ? h('button', { onclick: () => change(D.items.find(i => i.id === it.id)) }, info.image ? 'Edit' : 'Trim and edit') : h('button', { class: 'primary', onclick: () => addPaths([f.path], here()) }, 'Add to playlist'))].filter(Boolean));
+    h('div', { class: 'row' }, info.hasVideo && !info.image && h('button', { onclick: () => filmstrip({ name: it ? it.title : f.name, path: f.path }, info) }, 'Filmstrip'), it ? h('button', { onclick: () => change(D.items.find(i => i.id === it.id)) }, info.image ? 'Edit' : 'Trim and edit') : h('button', { class: 'primary', onclick: () => addPaths([f.path], here()) }, 'Add to playlist'))].filter(Boolean));
 }
 
 // ---------- playlist ----------

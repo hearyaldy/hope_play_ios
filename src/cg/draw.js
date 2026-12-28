@@ -5,12 +5,18 @@ const CG = (() => {
   const FONT = 'Segoe UI';
   const pad2 = n => String(Math.floor(n)).padStart(2, '0');
   const hms = s => { s = Math.max(0, Math.round(s)); return (s >= 3600 ? Math.floor(s / 3600) + ':' : '') + pad2(s / 60 % 60) + ':' + pad2(s % 60); };
+  const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'long' });
+  const short = t => { const d = new Date(t); return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
   const TOKENS = {
+    weekday: d => weekday.format(d.date),
     time: d => `${pad2(d.date.getHours())}:${pad2(d.date.getMinutes())}:${pad2(d.date.getSeconds())}`,
     'time-short': d => `${pad2(d.date.getHours())}:${pad2(d.date.getMinutes())}`,
     time12: d => d.date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }),
     date: d => d.date.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }),
-    now: d => d.now || '', next: d => d.next || '', remaining: d => hms(d.remaining || 0), channel: d => d.channel || ''
+    now: d => d.now || '', next: d => d.next || '', remaining: d => hms(d.remaining || 0), channel: d => d.channel || '',
+    line1: d => d.line1 || '', line2: d => d.line2 || '', line3: d => d.line3 || '',
+    'next-programme': d => d.programmes?.[0]?.title || '', 'next-programme-time': d => d.programmes?.[0] ? short(d.programmes[0].at) : '',
+    programmes: d => (d.programmes || []).map(p => short(p.at) + '  ' + p.title).join('\n')
   };
   const fill = (s, d) => String(s).replace(/\{([a-z0-9-]+)\}/g, (m, k) => TOKENS[k] ? TOKENS[k](d) : m);
   const rgba = (hex, a = 1) => { const n = parseInt(String(hex || '#000000').slice(1, 7), 16) || 0; return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; };

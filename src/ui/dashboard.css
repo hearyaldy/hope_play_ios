@@ -1,0 +1,286 @@
+/* Main control window only. Keep the editor and its shared controls independent. */
+:root {
+  --bg:#141a23; --pane:#191f29; --raise:#232d3b; --line:#303b4c;
+  --text:#eef3fa; --dim:#adbccf; --blue:#80baff; --green:#54d69a;
+  --console:#0d121a; --selected:#203958; --accent:#2466cc;
+}
+/* Never wider than the window: the channel strip scrolls instead, so the on-air button stays in view. */
+body {grid-template-columns:minmax(0,1fr)}
+:is(#top,main,#dock) button,.ib.pick {border-radius:7px}
+button.primary {background:var(--accent); border-color:#417fe0}
+#top {align-items:center; padding:8px 14px; gap:20px}
+#brand {font-size:17px; letter-spacing:-.3px}
+#channels {padding:2px}
+.chan {width:244px; grid-template-columns:92px minmax(0,1fr) 9px; padding:5px}
+.chan canvas {width:92px; height:52px; border-radius:4px}
+.chan[aria-selected=true]:not(.hush) {background:var(--selected); border-color:#528bd4}
+.chan .tag::before,#kind::before,#status :is(.healthy,.bad,.warn)::before {
+  content:""; display:inline-block; width:7px; height:7px; border-radius:50%;
+  margin-right:6px; background:currentColor; vertical-align:1px;
+}
+#topside .ib {background:transparent; border-color:transparent; color:var(--dim)}
+#topside .ib:hover {background:var(--raise); color:var(--text)}
+
+/* Program monitor and timing */
+#onair {background:var(--console); padding:13px 16px; gap:22px; align-items:center}
+.screen {height:162px; grid-template-columns:auto 18px; gap:8px}
+.screen canvas {height:162px; max-width:288px; object-fit:contain; border-radius:6px}
+.meter i {background:#202936}
+.timers {order:1; gap:18px 22px; padding-left:22px; border-left:1px solid var(--line)}
+.timer b {font-size:23px}
+.timer span {margin-bottom:3px; font-size:13px}
+.title {gap:10px; overflow:hidden}
+#onair {grid-template-columns:auto minmax(0,1fr) auto auto}
+#kind,.countHead span,#lists .scroll::before,.dockgroup h3 {
+  font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1.15px; color:var(--dim);
+}
+#kind {overflow:hidden; white-space:nowrap; text-overflow:ellipsis}
+#kind.ad {color:var(--amber)}
+#kind.live,#left.critical {color:#ff747b}
+#now {font-size:clamp(21px,1.8vw,32px)}
+.title .bar {height:6px; margin:3px 0}
+.title .dim {font-size:14px}
+#next {color:#dae4f2}
+.count {order:2; min-width:clamp(220px,20vw,330px); gap:6px; padding-left:22px; border-left:1px solid var(--line)}
+.countHead {display:flex; width:100%; align-items:center; justify-content:space-between; gap:14px}
+#clock {font-size:19px; font-variant-numeric:tabular-nums}
+#left {font-size:clamp(64px,6.6vw,110px)}
+#left.long {font-size:clamp(46px,4.6vw,80px)}
+#left.idle {color:#8494a9}
+
+/* Playlist and channel settings */
+#listDivider {position:absolute; inset:0 -5px 0 auto; width:9px; cursor:col-resize; touch-action:none; z-index:3; display:grid; place-items:center}
+#listDivider::before {content:""; width:3px; height:42px; border-radius:2px; background:var(--dim)}
+#listDivider:is(:hover,:focus-visible,.moving)::before {background:var(--blue); height:100%}
+#playlist {container-type:inline-size}
+@container (max-width:780px) {#rows .fmtcol {display:none}}
+@container (max-width:630px) {
+  #rows :is(col,td,th):nth-child(6) {display:none}
+  #playlist .tools {gap:3px; padding:5px}
+  #playlist .tools .ib {min-width:0; padding-inline:4px}
+  #playlist .foot > .row {flex-wrap:wrap}
+}
+#lists {position:relative; grid-template: auto minmax(0,1fr) auto / minmax(0,1fr)}
+#listSearch {margin:6px; min-width:0; width:calc(100% - 12px)}
+#listBody {display:grid; grid-template:minmax(0,1fr) auto / minmax(0,1fr)}
+#lists .scroll {padding:5px; gap:4px; overflow-x:hidden; scrollbar-gutter:stable}
+#lists .plrow {flex:none; min-width:0}
+#lists .pl {grid-template-columns:minmax(0,1fr); padding:6px; gap:2px; overflow-wrap:anywhere}
+#lists .pl .row {flex-wrap:wrap; gap:3px}
+#lists .pl b {white-space:normal; overflow-wrap:anywhere; flex-basis:100%}
+#lists .pl.open {padding-bottom:10px}
+#lists .pl.open > :last-child {padding-right:24px}
+#lists .pl .dim {font-size:12px; white-space:normal}
+#buildGroup {color:var(--blue)}
+#listBody {min-height:0}
+#listBody .tools {padding:4px}
+#listBody .tools .ib {padding:5px; min-width:0}
+#listBody .tools .ic {display:none}
+#lists .groupTools + .groupTools {padding-top:0}
+#playlist .foot {padding-block:3px; row-gap:2px}
+#playlist .foot :is(button, select) {padding-block:4px}
+.listBrowser {width:min(1100px,94vw); padding:16px}
+.listBrowser .listGrid {display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:6px; max-height:66vh; overflow:auto; margin-top:12px}
+.listGrid button {display:grid; gap:4px; text-align:left; white-space:normal; overflow-wrap:anywhere; padding:10px}
+.listGrid button[aria-current] {border-color:var(--blue); background:var(--selected)}
+.listGrid small {color:var(--dim)}
+.listBrowser input {min-width:0}
+.listBrowser .num {white-space:nowrap}
+.listBrowser .layoutModes {display:flex; gap:4px; margin-top:10px}
+.layoutModes button[aria-pressed=true] {background:var(--selected); border-color:var(--blue)}
+.listBrowser .listGrid[data-mode=list] {grid-template-columns:1fr; gap:3px}
+.listGrid[data-mode=list] button {grid-template-columns:2fr 1fr 1fr; align-items:center; padding:6px 10px}
+.listBrowser .listGrid[data-mode=table] {display:block}
+.listGrid table {table-layout:auto}
+.listGrid td {white-space:normal; overflow-wrap:anywhere}
+.listGrid tr[aria-current=true] {background:var(--selected)}
+.listGrid tr:has(button) {cursor:pointer}
+.listGrid td button {border:0; background:none; padding:0; white-space:normal; color:var(--blue)}
+.listBrowser select {max-width:35%}
+#lists .groupTools {display:flex; gap:4px; padding:4px}
+#lists .groupTools button {flex:1; padding:5px 2px; font-size:12px}
+#playlist {grid-template: auto auto minmax(0,1fr) auto / minmax(0,1fr)}
+.orderTools {display:flex;gap:3px;align-items:center;padding:4px 8px;background:#19283b;border-bottom:1px solid var(--line)}
+.orderTools button {font-size:12px;padding:4px 7px;line-height:16px}
+#coverage {flex:1;min-width:0;display:flex;align-items:center;gap:7px;justify-content:center}
+.dayTrack {height:10px;position:relative;display:block;flex:1;min-width:24px;border-radius:3px;background:#5597ec;overflow:hidden}
+.dayTrack i {position:absolute;inset-block:0;background:#e6ab53;min-width:1px}
+.dayTrack .cutPoint,.dayTrack .overPoint {background:#ff6b77;width:4px}
+.dayTrack .overPoint {right:0}
+.dlg > .dayTrack {height:18px;flex:none}
+.coverageDetails {max-height:52vh;overflow:auto;display:grid;gap:5px}
+.coverageDetails button {white-space:normal;text-align:left;overflow-wrap:anywhere}
+.coverageDetails .warn {color:#ffd18e}
+.coverageDetails .bad {color:#ff9da5}
+@container (max-width:670px) {
+  .orderTools button {padding-inline:4px}
+  #coverage .cut {display:none}
+}
+#rows {scrollbar-gutter:stable}
+.groupChoices {max-height:40vh; overflow:auto; display:grid; gap:6px; margin-block:10px}
+.groupChoices label {overflow-wrap:anywhere}
+#lists .scroll::before {content:attr(data-count); padding:4px}
+
+.pl {padding:10px; gap:5px}
+.pl.open {background:var(--selected); border-color:#365e90; box-shadow:inset 3px 0 var(--blue)}
+.pl b {font-size:14px}
+#playlist .tools {background:var(--bg)}
+#playlist .tools .ic {height:22px; width:22px}
+#rows .empty {
+  margin:16px; min-height:calc(100% - 32px); max-width:none; padding:18px;
+  border:1px dashed #42536b; border-radius:10px; background:#161d28;
+  align-content:center; justify-items:center; gap:6px; text-align:center;
+}
+#rows.drop .empty {border-color:var(--blue); background:var(--selected)}
+.empty .ic {width:44px; height:44px; stroke:var(--blue); stroke-width:1.4; fill:none; margin-bottom:4px}
+.empty h2 {font-size:18px; color:var(--text); overflow-wrap:anywhere; max-width:100%}
+.empty button {margin-top:10px; padding:7px 22px; font-weight:600}
+#rows th {background:#202936; padding-block:9px}
+#rows td {height:40px; border-color:var(--line)}
+#rows td:nth-child(4) {font-weight:600}
+#rows tr:not(.now,.sel):hover td {background:#202c3c}
+#rows tr.sel td {background:var(--selected)}
+#rows tr.now td:first-child {color:#ff9da5; border-left:3px solid var(--red)}
+#playlist .foot {column-gap:6px; align-items:center; flex-wrap:wrap}
+#sectionsBtn,#sectionTitle,#sectionMenu button {display:flex; align-items:center; gap:9px; font-weight:600}
+#sectionsBtn {anchor-name:--sections; padding:10px 12px; background:var(--selected); border-color:#385a83}
+#sectionsBtn::after {content:""; width:6px; height:6px; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:translateY(-2px) rotate(45deg)}
+#sectionsBtn:hover,body:has(#sectionMenu:popover-open) #sectionsBtn {border-color:var(--blue)}
+#sectionTitle {padding:11px 14px; border-bottom:1px solid var(--line)}
+:is(#sectionsBtn,#sectionMenu,#sectionTitle) .ic {width:19px; height:19px; stroke:var(--blue); stroke-width:1.8; fill:none; stroke-linecap:round; stroke-linejoin:round}
+#sectionMenu .ic .f,#sectionTitle .ic .f {fill:var(--blue); stroke:none}
+#sectionMenu {
+  position:fixed; position-anchor:--sections; inset:auto; top:calc(anchor(bottom) + 7px); left:anchor(left);
+  margin:0; width:208px; padding:5px; background:#1b2431; color:var(--text);
+  border:1px solid #42536b; border-radius:9px; box-shadow:0 12px 32px #0008;
+}
+#sectionMenu button {width:100%; padding:9px 11px; border:0; background:transparent; border-radius:5px}
+#sectionMenu button:hover,#sectionMenu button[aria-checked=true] {background:var(--selected)}
+#sectionMenu button[aria-checked=true]::after {content:"\2713"; margin-left:auto; color:var(--blue)}
+#panel {padding:14px; gap:14px}
+#panel>.dim>b {color:var(--text); font-size:15px}
+#panel>.dim>p {margin-top:5px; line-height:1.55}
+#panel>.primary {padding:8px; font-weight:600}
+
+/* Keep the broadcast switch visible when many inputs are configured. */
+#dock {background:var(--console); padding:10px 14px; min-height:106px; gap:18px}
+.transport {grid-template-columns:96px repeat(4,70px)}
+.transport .ic {width:29px; height:29px}
+.transport #play .ic,#air .ic {width:38px; height:38px}
+.transport #play:not(:disabled) {background:#16744f; border-color:#229b70}
+.transport #play:hover:not(:disabled) {background:#19865b}
+#quick {overflow-x:auto; padding-inline:16px; border-inline:1px solid var(--line)}
+.dockgroup h3 {letter-spacing:.8px}
+.dockgroup>.row {flex:1}
+#quick .dockgroup:has([data-gfx]) {flex-grow:2}
+#quick .ib[data-gfx] {width:96px; padding:4px 6px}
+#quick .ib[data-gfx] .lb {
+  max-width:100%; white-space:normal; overflow-wrap:anywhere; text-align:center;
+  text-wrap:balance; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3;
+  flex:none;
+}
+#air {flex:none; min-width:126px; font-size:15px; font-weight:600}
+#air:not(.air) {background:#2c1d26; border-color:#94505d; color:#ffadb3}
+#air:not(.air):hover {background:#502632}
+#status {padding:6px 14px; font-size:12px; overflow-x:auto}
+#status .healthy::before {background:var(--green)}
+@media (max-width:1320px), (max-height:800px) {
+  #onair {gap:14px; padding:9px 12px}
+  .screen,.screen canvas {height:117px}
+  .screen canvas {max-width:208px}
+  .timers,.count {padding-left:14px}
+  #left {font-size:clamp(64px,6.4vw,80px)}
+  #left.long {font-size:clamp(46px,4.6vw,62px)}
+  .timers {gap:10px 14px}
+  .timer b {font-size:20px}
+  #top {padding-block:4px}
+  #dock {gap:10px; min-height:96px; padding:8px 10px}
+  #quick {padding-inline:10px}
+  .transport {grid-template-columns:80px repeat(4,60px)}
+  #air {min-width:106px}
+  #rows .empty {padding:8px; margin:8px; min-height:calc(100% - 16px); gap:3px}
+  .empty .ic {width:30px; height:30px}
+  .empty button {margin-top:4px}
+}
+
+/* Channel outputs, overlays and live sources */
+#panel:has(.sourcePicker) {padding:10px; gap:10px}
+.sourcePicker,.sourceCard {flex:none; min-width:0}
+.sourcePicker summary {
+  display:flex; align-items:center; justify-content:space-between; padding:9px 12px;
+  font-weight:600; color:white; background:var(--accent); border-radius:7px; cursor:pointer;
+}
+.sourcePicker summary:hover {background:#3375d8}
+.sourcePicker summary::after {content:"+"; font:20px/1 "Segoe UI"}
+.sourcePicker[open] summary::after {content:"\2212"}
+.sourcePicker p {margin:12px 3px; line-height:1.5}
+.sourceChoices {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px}
+.sourceChoices button {
+  display:grid; justify-items:center; gap:6px; padding:11px 3px; font-weight:600;
+  background:var(--pane); font-size:13px;
+}
+.sourceChoices button:hover {border-color:var(--blue)}
+.sourceChoices .ic,.sourceHeading .ic {
+  width:24px; height:24px; stroke:var(--blue); fill:none;
+  stroke-width:1.7; stroke-linejoin:round; stroke-linecap:round;
+}
+.sourceChoices .ic .f,.sourceHeading .ic .f {stroke:none; fill:var(--blue)}
+.sourceCard {
+  display:grid; grid-template-columns:minmax(0,1fr); gap:7px; padding:11px;
+  border:1px solid var(--line); background:var(--pane); border-radius:9px;
+}
+.sourceHeading {font-size:14px; gap:8px}
+.sourceHeading .ic {width:20px; height:20px}
+.sourceType {font-size:11px; font-weight:600; color:#bdd6f9; background:#25354a; padding:3px 7px; border-radius:5px}
+.sourceCard .state {color:var(--dim); font-weight:600}
+.sourceCard .state::before {
+  display:inline-block; content:""; width:7px; height:7px; border-radius:50%;
+  background:currentColor; margin-right:6px; vertical-align:1px;
+}
+.sourceCard [data-tone=good] {color:var(--green)}
+.sourceCard [data-tone=warn] {color:var(--amber)}
+.sourceCard [data-tone=bad],.sourceActions .remove:hover {color:#ff9399}
+.sourceCard .err:empty {display:none}
+.sourceCard canvas {width:88px; height:50px; object-fit:contain; background:#090d13; border-radius:4px; margin-right:3px}
+.sourceActions {border-top:1px solid var(--line); padding-top:8px; gap:5px; flex-wrap:wrap}
+.sourceActions button {padding:5px 8px}
+.sourceActions button.quiet {padding:5px; font-size:12px}
+.sourceActions [data-gfx] {min-width:54px; font-weight:600}
+.sourceActions .remove {margin-left:auto}
+.sourceActions input {margin:0; width:15px; height:15px}
+.sourceActions .dim {font-size:12px}
+.graphicFiles {display:flex; gap:6px}
+.graphicFiles button {display:flex; flex:1; align-items:center; justify-content:center; gap:6px; padding:6px}
+.graphicFiles .ic {width:17px; height:17px; stroke:var(--blue); stroke-width:1.8; fill:none; stroke-linejoin:round}
+.sourceCard:has([data-gfx]) .sourceActions {gap:3px}
+.sourceCard:has([data-gfx]) .sourceActions button {padding-inline:5px; font-size:12px; min-width:0}
+@media (max-height:760px) {
+  .sourceChoices button {display:flex; align-items:center; justify-content:center; padding:9px 2px; font-size:12px}
+  .sourceChoices .ic {width:18px; height:18px}
+  .sourcePicker p {margin:8px 2px; font-size:12px}
+}
+
+/* Playlist actions appear beside the pointer, above the scrolling table. */
+#itemMenu {
+  position:fixed; inset:auto; margin:0; width:270px; max-height:calc(100vh - 16px); overflow:auto; padding:5px;
+  color:var(--text); background:#1b2431; border:1px solid #42536b;
+  border-radius:9px; box-shadow:0 12px 32px #0008;
+}
+#itemMenu b {display:block; padding:7px 10px 9px; border-bottom:1px solid var(--line); color:var(--dim)}
+#itemMenu button {display:block; width:100%; text-align:left; padding:7px 10px; background:none; border:0}
+#itemMenu button:is(:hover,:focus-visible):enabled {background:var(--selected)}
+#itemMenu button:nth-child(5),#itemMenu button:nth-child(9) {border-top:1px solid var(--line)}
+#itemMenu button:last-child {border-top:1px solid var(--line); color:#ff9da5}
+#rows tr[data-id] {cursor:pointer}
+
+.targetManager {display:flex; gap:4px; flex:none}
+.targetManager button {flex:1; padding:6px 3px; font-size:12px}
+.targetManager button:last-child:enabled {color:#ff9da5}
+.targetSummary {max-height:42vh; overflow:auto; overflow-wrap:anywhere}
+.targetSummary>div {padding:8px 0; border-top:1px solid var(--line)}
+.targetReview .err {font-size:13px}
+@media (max-height:760px) {
+  #panel:has(.targetManager) {gap:6px; padding:7px}
+  .targetManager + .sourcePicker .sourceChoices {gap:4px}
+  .targetManager + .sourcePicker .sourceChoices button {padding-block:6px}
+}

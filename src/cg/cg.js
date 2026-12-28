@@ -1,6 +1,7 @@
 'use strict';
 // Hidden window: turns on-air graphics into pictures and sends them to the channel engines.
 const channels = new Map();
+const latest = new Map();                                      // kept while nothing is shown, so a graphic starts with the right text
 const images = new Map();
 const files = new Map();
 const canvas = new OffscreenCanvas(16, 16);
@@ -62,7 +63,7 @@ async function textFile(path, channel) {
 }
 async function render(ch, g, first) {
   const seen = g.seen, layers = [];
-  const data = { ...ch.data, date: new Date(), channel: ch.name };
+  const data = { ...ch.data, date: new Date(), channel: ch.name, ...g.def.values };
   if (ch.data.at) data.remaining = Math.max(0, (ch.data.remaining || 0) - (Date.now() - ch.data.at) / 1000);
   for (const [i, el0] of g.def.elements.entries()) {
     let el = el0;
@@ -87,11 +88,11 @@ async function work() {
   }
 }
 cgApi.onShow(({ id, name, format, graphics }) => {
-  const ch = channels.get(id) || { id, data: {}, graphics: new Map() };
+  const ch = channels.get(id) || { id, data: latest.get(id) || {}, graphics: new Map() };
   Object.assign(ch, { name, format: format || ch.format });
   const next = new Map();
   for (const def of graphics) {
-    const old = ch.graphics.get(def.id), sig = JSON.stringify([def.elements, format]);
+    const old = ch.graphics.get(def.id), sig = JSON.stringify([def.elements, def.values, format]);
     next.set(def.id, old && old.sig === sig ? old : { def, sig, seen: new Map(), done: false });
   }
   ch.graphics = next;
@@ -110,5 +111,5 @@ cgApi.onCaption(({ id, text, sig, style, format: f }) => {
     cgApi.sprites({ channel: id, caption: text, sig, layer: staticLayer(el, 0, f, {}) });
   } catch (e) { cgApi.error({ channel: id, text: `Captions: ${e.message}` }); }
 });
-cgApi.onData(({ id, ...d }) => { const ch = channels.get(id); if (ch) ch.data = d; });
+cgApi.onData(({ id, ...d }) => { latest.set(id, d); const ch = channels.get(id); if (ch) ch.data = d; });
 setInterval(work, 100);

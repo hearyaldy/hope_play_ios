@@ -1,0 +1,146 @@
+/* Operator workspaces */
+#top {display:grid;grid-template-columns:auto 1fr auto;gap:5px 16px;padding:5px 12px 7px}
+#topside {justify-self:end;gap:5px}
+#topside .ib {flex-direction:row;height:32px;gap:5px;min-width:0;padding:3px 6px}
+#topside .ib .ic {width:17px;height:17px}
+#vol {display:flex;align-items:center;gap:6px;width:auto}
+#vol input {width:86px}
+#sectionsBtn {height:31px}
+#workControls select {width:auto;font-weight:600;color:var(--blue)}
+#workControls button {padding-inline:9px}
+#channels {grid-column:1/-1;grid-row:2;display:grid;grid-auto-flow:column;grid-auto-columns:clamp(192px,calc((100% - (var(--count) - 1) * 6px) / var(--count)),380px);padding:0;min-width:0}
+.chan {width:100%;height:100%;grid-template-columns:clamp(56px,5.3vw,100px) minmax(0,1fr) 9px;padding:4px;gap:0 6px}
+.chan canvas {width:100%;height:auto;aspect-ratio:16/9;object-fit:contain}
+.chanbox {min-width:0}
+.channelSetup {position:absolute;right:17px;bottom:4px;width:26px;height:24px;padding:0;font:18px/1 "Segoe UI Symbol";color:#d3def4}
+.chan span:last-child {padding-right:26px}
+body:is([data-workspace=Compact],[data-workspace=Scheduling]) .channelSetup {right:46px;bottom:auto;top:5px}
+body:is([data-workspace=Compact],[data-workspace=Scheduling]) .chan :is(b,.tag) {padding-right:55px}
+
+#lists {grid-template-rows:auto auto minmax(0,1fr) auto}
+#listViews {display:flex;gap:2px;padding:4px;background:var(--library-head)}
+#listViews button {flex:auto;font-size:11px;padding:4px 1px;background:transparent;border-color:transparent}
+#listViews button:hover {background:#363d61}
+#listViews button[aria-pressed=true] {background:#394775;border-color:#657db9;color:white}
+#lists:has(#listInsights:not([hidden])) {grid-template-rows:auto minmax(0,1fr)}
+#lists:has(#listInsights:not([hidden])) > :is(#listSearch,#listBody,div:has(.groupTools)) {display:none}
+#listInsights {overflow:auto;min-height:0;padding:8px;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+#listInsights h4 {margin:10px 0 5px;color:#bfcbff;border-bottom:1px solid #48496c}
+#listInsights button {width:100%;white-space:normal;text-align:left;padding:5px;margin:3px 0;overflow-wrap:anywhere}
+.listStat {display:flex;justify-content:space-between;gap:4px;padding:2px 0;font-variant-numeric:tabular-nums}
+.listStat strong {color:#c0dcff}
+#channels.many {grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(208px,1fr));max-height:132px;overflow-y:auto}
+#channels.many .chan {height:62px}
+#channels.many .chan canvas {max-height:52px}
+#total .warn {color:var(--amber)}
+#total .bad {color:#ff9191}
+#total .complete {color:var(--green)}
+body:is([data-workspace=Scheduling],[data-workspace=Multiview]) #toasts {bottom:42px;pointer-events:none}
+.chan[aria-selected=true] {box-shadow:inset 3px 0 #80baff}
+.chan.alerting {border-color:var(--amber)}
+.chan.alerting .dim,#wall .fault .detail {color:var(--amber)}
+#lockChannel[aria-pressed=true] {border-color:#e9b768;color:#ffe1a6;background:#513817}
+.channelLocked #channelName::before {content:"Locked · ";color:#ffd18a}
+.channelLocked :is(#side,#lists,#dock) {opacity:.76}
+#cue #take {position:absolute;top:5px;right:6px;z-index:2;background:#1d4b87;color:white;border:1px solid #689edf;padding:2px 10px;font-weight:600}
+#cue #take:enabled:hover {background:#2863ac}
+#comingUp {grid-column:1/-1;order:3;display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));align-items:center;gap:14px;border-top:1px solid #2e425d;padding-top:5px}
+#comingUp b {color:var(--blue);text-transform:uppercase;font-size:11px;letter-spacing:1px}
+#comingUp span::before {content:attr(data-number);background:#233b5a;color:#c6dfff;padding:1px 6px;border-radius:4px;margin-right:7px;font-size:11px}
+#onair {row-gap:6px}
+.count[data-band="30"] :is(#countLabel,#left) {color:#f9d578}
+.count[data-band="10"] :is(#countLabel,#left) {color:#ff9b56}
+.count[data-band="5"] :is(#countLabel,#left) {color:#ff737e}
+#channelName {font-size:15px;font-weight:700;color:var(--blue)}
+.title {gap:5px}
+#onair {--video:min(19vw,280px);padding-block:10px}
+#onair.dual {grid-template-columns:auto auto minmax(0,1fr) auto auto}
+.screen,.screen canvas,#cue {height:calc(var(--video) * 9 / 16)}
+.screen canvas,#cue {width:var(--video);max-width:none}
+#cue:not([hidden]) {position:relative;display:grid;place-items:center;background:#070b11;border-radius:6px;overflow:hidden}
+#cue video,#cue img {width:100%;height:100%;position:absolute;object-fit:contain}
+.monitorLabel {position:absolute;top:5px;left:6px;background:#0a101cd9;border-radius:4px;color:#d9e4ef;padding:2px 6px;z-index:1;pointer-events:none}
+#onair .count {min-width:18vw}
+#onair #left {font-size:clamp(50px,5.5vw,96px)}
+#onair #left.long {font-size:clamp(38px,4vw,74px)}
+.airControl {display:grid;gap:3px;width:130px;flex:none;grid-template-columns:minmax(0,1fr);text-align:center}
+#airChannel {font-size:12px}
+/* Stays in sight when the controls beside it need scrolling. */
+#quick .airTimeBox {flex:none;min-width:148px;position:sticky;right:-10px;z-index:1}
+#airTime {margin:auto;font-size:24px;font-weight:600;white-space:nowrap;color:var(--dim)}
+#airTime.air {color:var(--text)}
+.airControl #air {padding:3px;font-size:14px}
+.airControl #air .ic {height:28px}
+@media(max-width:1420px),(max-height:800px){
+  #onair {--video:min(16vw,198px);padding-block:6px;gap:12px}
+  #onair .timers {gap:6px 12px;padding-left:10px}
+  .title {gap:3px}
+  #top {gap:4px 9px}
+  #vol .lb {display:none}
+  .airControl {width:106px}
+}
+@media(max-width:1320px){
+  #topside .ib {font-size:11px;padding-inline:4px}
+  #topside {gap:2px}
+  #topside .ib .ic {display:none}
+  #workControls button {padding-inline:6px}
+}
+main {grid-template-columns:var(--list-width,204px) minmax(0,1fr) var(--side-width,332px)}
+#lists {grid-column:1}
+#playlist {grid-column:2}
+#side {grid-column:3;position:relative}
+#side[hidden],#lists[hidden],#calendarBtn[hidden] {display:none}
+#sideDivider {position:absolute;inset:0 auto 0 -5px;width:9px;cursor:col-resize;touch-action:none;z-index:3;display:grid;place-items:center}
+#sideDivider::before {content:"";width:3px;height:42px;border-radius:2px;background:var(--dim)}
+#sideDivider:is(:hover,:focus-visible,.moving)::before {background:var(--blue);height:100%}
+.layoutChoices,#activeAlerts,#recentAlerts {display:grid;gap:5px;max-height:32vh;overflow:auto}
+#activeAlerts button,#recentAlerts button {text-align:left;white-space:normal;overflow-wrap:anywhere}
+#alertBtn.bad {color:#ffaca5;border-color:#9d4b46}
+body:is([data-workspace=Compact],[data-workspace=Scheduling]) #onair {--video:142px;padding-block:5px}
+body:is([data-workspace=Compact],[data-workspace=Scheduling]) .chan canvas {display:none}
+body:is([data-workspace=Compact],[data-workspace=Scheduling]) .chan {grid-template-columns:0 1fr 9px;grid-template-rows:auto auto}
+body:is([data-workspace=Compact],[data-workspace=Scheduling]) .chan:not(.alerting) span:last-child {display:none}
+body:is([data-workspace=Compact],[data-workspace=Scheduling]) #left {font-size:44px}
+body:is([data-workspace=Compact],[data-workspace=Scheduling]) .timer b {font-size:16px}
+body:is([data-workspace=Compact],[data-workspace=Scheduling]) #now {font-size:18px}
+body[data-workspace=Compact] #rows td {height:28px;padding-block:2px}
+body[data-workspace=Scheduling] {grid-template-rows:auto minmax(0,1fr) auto}
+body[data-workspace=Scheduling] :is(#onair,#dock),body.calendarOpen main {display:none}
+body[data-workspace=Multiview] {grid-template-rows:auto minmax(0,1fr) auto}
+body[data-workspace=Multiview] :is(#channels,#onair,main,#dock) {display:none}
+#calendar:not([hidden]) {display:grid;grid-template-rows:auto auto minmax(0,1fr);padding:12px;gap:8px}
+#calendar input {width:190px}
+.monthGrid,.weekdays {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;scrollbar-gutter:stable;overflow:auto}
+.monthGrid {grid-auto-rows:minmax(82px,1fr)}
+.weekdays {color:var(--dim);text-align:center;overflow:hidden}
+.day {background:var(--pane);border:1px solid var(--line);border-radius:6px;padding:5px;display:flex;flex-direction:column;gap:4px;overflow:auto}
+.day.today {border-color:var(--blue)}
+.day button {flex:none;display:grid;grid-template-columns:minmax(0,1fr);text-align:left;padding:4px;white-space:normal}
+.day .complete {color:var(--green)}
+.day .bad {color:#ff9191}
+.day .warn {color:var(--amber)}
+body.detached {display:block;background:#101620}
+.detached #wall > .row {flex-wrap:wrap}
+.detached #wall select {max-width:220px}
+#status {cursor:pointer}
+.monitorLink {color:#94cfff;font-weight:600}
+.monitoring {max-height:88vh;overflow:auto;grid-auto-rows:max-content}
+.resourceGrid,.healthCards {display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px}
+.resourceGrid > div,.healthCards button {display:grid;align-content:start;gap:4px;padding:8px;text-align:left;white-space:normal;overflow-wrap:anywhere;border-radius:6px;background:#223449}
+.resourceGrid strong {font-size:20px}
+.healthCards {max-height:200px;overflow:auto}
+.healthCards button {background:#183738;font-size:12px}
+.healthCards .chosen {border-color:#81cfff;background:#245066}
+.monitoring select {max-width:350px}
+.monitoring canvas {background:#101825;width:100%;height:65px}
+.healthTable {overflow-anchor:none;height:146px;overflow:auto;font-variant-numeric:tabular-nums}
+.healthTable > div {display:grid;grid-template-columns:90px 105px 1fr;padding:4px;overflow-wrap:anywhere;border-bottom:1px solid var(--line)}
+#wall:not([hidden]) {display:grid;height:100%;min-height:0;grid-template-rows:auto minmax(0,1fr);gap:10px;padding:10px}
+#wall select {width:auto}
+.monitorGrid {display:grid;gap:8px;overflow:auto;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:minmax(130px,calc((100% - (var(--rows) - 1) * 8px) / var(--rows)))}
+.monitorTile {display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#191f29;border:1px solid var(--line);border-radius:7px;min-width:0;padding:6px;gap:4px;text-align:left}
+.monitorTile canvas {background:black;width:100%;height:100%;object-fit:contain;min-height:0}
+.monitorTile .mini {width:10px;height:17px}
+.monitorTile.fault {border-color:var(--amber)}
+.monitorTile .row {min-width:0}
+.monitorTile time {color:var(--blue);font-weight:600}

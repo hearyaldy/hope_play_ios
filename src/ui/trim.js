@@ -2,9 +2,9 @@
 // The bottom sheet for a video or sound file: picture, frame strip, and handles for the start and end.
 const fileUrl = p => { const s = p.replace(/\\/g, '/').split('/').map((x, i) => i === 0 && /^[a-z]:$/i.test(x) ? x : encodeURIComponent(x)).join('/'); return s.startsWith('//') ? 'file:' + s : 'file:///' + s; };
 const rateOf = f => { const [a, b = 1] = String(f || '').split('/').map(Number), r = a / b; return r > 1 && r < 200 ? r : 25; };
-function trimmer(i, v) {
+function trimmer(i, v, channel) {
   const D = i.info.duration, step = 1 / rateOf(i.info.fps), least = Math.min(D, Math.max(step, .1)), pics = [];
-  let a = Math.min(v.in || 0, D - least), b = Math.min(v.out || D, D), at = a, wrong = '', open = true, native = true, want = null, busy = false;
+  let a = Math.min(v.in || 0, D - least), b = Math.min(v.out || D, D), at = a, wrong = '', gfx = null, over = null, open = true, native = true, want = null, busy = false;
   const video = h('video', { preload: 'auto', playsInline: true }), still = h('img', { alt: '', hidden: true }), note = h('p', { class: 'dim', hidden: true });
   const shadeA = h('i', { class: 'shade' }), shadeB = h('i', { class: 'shade' }), keep = h('i', { class: 'keep' }), head = h('i', { class: 'head' }), strip = h('div', { class: 'strip' });
   const playText = h('span', null, 'Play'), len = h('b', { class: 'num' }), here = h('span', { class: 'dim num' });
@@ -26,7 +26,7 @@ function trimmer(i, v) {
   const pc = t => `${t / D * 100}%`;
   function draw() {
     shadeA.style.width = pc(a); shadeB.style.left = pc(b); shadeB.style.width = pc(D - b); keep.style.left = pc(a); keep.style.width = pc(b - a);
-    head.style.left = pc(at); here.textContent = `At ${fineTime(at)}`; len.textContent = `Plays for ${fineTime(b - a)}`;
+    head.style.left = pc(at); here.textContent = `At ${fineTime(at)}`; gfx?.move(); over?.draw(at); len.textContent = `Plays for ${fineTime(b - a)}`;
     for (const [e, t, lo, hi] of [[left, a, 0, b - least], [right, b, a + least, D]]) { e.style.left = pc(t); e.setAttribute('aria-valuenow', t.toFixed(2)); e.setAttribute('aria-valuemin', lo.toFixed(2)); e.setAttribute('aria-valuemax', hi.toFixed(2)); e.setAttribute('aria-valuetext', fineTime(t)); }
     if (document.activeElement !== boxA) boxA.value = fineTime(a); if (document.activeElement !== boxB) boxB.value = fineTime(b);
   }
@@ -35,12 +35,12 @@ function trimmer(i, v) {
     stop(); wrong = '';
     if (which === 'a') a = Math.max(0, Math.min(t, b - least)); else b = Math.min(D, Math.max(t, a + least));
     v.in = a > .001 ? +a.toFixed(3) : undefined; v.out = b < D - .001 ? +b.toFixed(3) : undefined;
-    at = which === 'a' ? a : b; if (!typed) (which === 'a' ? boxA : boxB).value = fineTime(at); draw(); show(which === 'a' ? a : b - step);
+    at = which === 'a' ? a : b; if (!typed) (which === 'a' ? boxA : boxB).value = fineTime(at); draw(); gfx?.draw(); show(which === 'a' ? a : b - step);
   }
   const stop = () => { if (!video.paused) video.pause(); };
   const tick = () => { if (!open || video.paused) return; at = Math.min(video.currentTime, b); if (video.currentTime >= b) { stop(); } draw(); requestAnimationFrame(tick); };
   const toggle = async () => { if (!native) return; if (!video.paused) { stop(); return; } if (at < a || at >= b - step) { at = a; } want = null; video.currentTime = at; try { await video.play(); tick(); } catch (e) { /* closed or interrupted */ } };
-  video.addEventListener('play', () => { playText.textContent = 'Pause'; }); video.addEventListener('pause', () => { playText.textContent = 'Play'; });
+  video.addEventListener('play', () => { playText.textContent = 'Pause'; }); video.addEventListener('pause', () => { playText.textContent = 'Play'; if (open) over?.draw(at); });
   const handle = (which, label) => h('button', { type: 'button', class: `grip ${which}`, role: 'slider', 'aria-label': label, title: 'Drag, or use the arrow keys: one frame, with Shift one second',
     onkeydown: e => { const t = which === 'a' ? a : b, n = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key]; if (n) { e.preventDefault(); set(which, t + n * (e.shiftKey ? 1 : step)); } else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); set(which, e.key === 'Home' ? 0 : D); } } });
   const left = handle('a', 'Start'), right = handle('b', 'End');
@@ -68,10 +68,14 @@ function trimmer(i, v) {
   if (!i.info.hasVideo) say('Sound only');
   video.src = fileUrl(i.path);
   (async () => { if (!i.info.hasVideo) return; const N = 14; for (let k = 0; k < N; k++) { const m = h('img', { alt: '', draggable: false }); strip.append(m); pics.push(m); } for (let k = 0; k < N && open; k++) await frame((k + .5) / N * D, 72, pics[k]); })();
+  // Drawn again when a setting on the right changes, too.
+  if (channel) over = graphicsOver(v, channel, { from: () => a, to: () => b, playing: () => !video.paused, redraw: () => { if (open) over.draw(at); } });
+  if (channel) gfx = clipGraphics(v, channel.graphics, { changed: () => over.draw(at), length: () => D, from: () => a, to: () => b, at: () => at, step, zone: () => [line], seek: t => { stop(); at = Math.min(t, b); draw(); show(Math.min(at, b - step)); } });
   draw(); show(a);
   return {
-    el: [h('div', { class: 'stage' }, video, still, note), h('div', { class: 'trim' }, line, h('div', { class: 'under' }, side('a', 'Start', boxA), h('div', { class: 'mid' }, h('div', { class: 'row' }, play, h('button', { type: 'button', onclick: () => { a = 0; set('b', D); at = 0; draw(); show(0); } }, 'Use whole clip')), h('div', { class: 'row' }, len, here)), side('b', 'End', boxB)))],
-    check: () => wrong,
+    refresh: () => { gfx?.draw(); over?.draw(at); },
+    el: [h('div', { class: 'stage' }, over ? h('div', { class: 'frame', style: `--ratio:${over.width}` }, video, still, over.el) : [video, still], note), h('div', { class: 'trim' + (gfx ? ' withgfx' : '') }, line, gfx && gfx.el, h('div', { class: 'under' }, side('a', 'Start', boxA), h('div', { class: 'mid' }, h('div', { class: 'row' }, play, h('button', { type: 'button', onclick: () => { a = 0; set('b', D); at = 0; draw(); show(0); } }, 'Use whole clip')), h('div', { class: 'row' }, len, here)), side('b', 'End', boxB)))],
+    check: () => wrong || (gfx ? gfx.check() : ''),
     close: () => { open = false; video.pause(); video.removeAttribute('src'); video.load(); [...pics, still].forEach(m => { if (m.src) URL.revokeObjectURL(m.src); }); }
   };
 }

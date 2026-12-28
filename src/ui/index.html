@@ -5,29 +5,88 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; media-src file:">
 <title>Hope Play</title>
 <link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="dashboard.css">
+<link rel="stylesheet" href="workspace.css">
+<link rel="stylesheet" href="sections.css">
+<link rel="stylesheet" href="schedule.css">
 </head>
 <body>
-<header id="top"><div id="brand"><img src="../../assets/icon.svg" alt="" width="34" height="34"><b>Hope Play</b></div><div id="channels" role="tablist" aria-label="Channels"></div><div id="topside"><button id="deskBtn" class="ib"></button><button id="addChannel" class="ib"></button><button id="settings" class="ib"></button><button id="about" class="ib"></button></div></header>
+<header id="top">
+  <div id="brand"><img src="../../assets/icon.svg" alt="" width="34" height="34"><b>Hope Play</b></div>
+  <div id="workControls" class="row">
+    <select id="workspace" aria-label="Workspace"><option>Playout</option><option>Multiview</option><option>Scheduling</option><option>Compact</option></select>
+    <button id="lockChannel" aria-pressed="false">Lock</button>
+    <button id="layoutBtn" title="Manage panels and saved layouts">Layout</button>
+    <button id="alertBtn">Alerts</button>
+    <button id="calendarBtn">Calendar</button>
+  </div>
+  <div id="channels" role="tablist" aria-label="Channels"></div>
+  <div id="topside">
+    <button id="sectionsBtn" popovertarget="sectionMenu" aria-haspopup="menu" aria-controls="sectionMenu">Sections</button>
+    <button id="deskBtn" class="ib"></button><button id="addChannel" class="ib"></button>
+    <button id="settings" class="ib"></button><button id="about" class="ib"></button>
+  </div>
+</header>
+<div id="sectionMenu" role="menu" aria-label="Channel sections" popover="auto"></div>
 <section id="onair" aria-label="On air"></section>
+<section id="wall" hidden aria-label="Multiview"></section>
+<section id="calendar" hidden aria-label="Playlist calendar"></section>
 <main>
-  <nav id="lists" aria-label="Playlists"></nav>
+  <nav id="lists" aria-label="Playlists">
+    <div id="listViews" role="group" aria-label="Playlist view">
+      <button aria-pressed="true">Lists</button><button aria-pressed="false">Summary</button><button aria-pressed="false">Intelligence</button>
+    </div>
+    <section id="listInsights" hidden aria-label="Playlist details"></section>
+    <input id="listSearch" type="search" placeholder="Find playlist or group" aria-label="Find playlist or group">
+    <div id="listBody"></div>
+    <div id="listTools"><button id="toolsToggle" aria-expanded="true" aria-controls="toolGrid">Playlist tools</button>
+    <div id="toolGrid" class="groupTools">
+      <button id="addListBtn" aria-label="Add playlist" data-tip="Add playlist"></button>
+      <button id="openListBtn" aria-label="Open playlist" data-tip="Open playlist" aria-description="Open a saved playlist file (Ctrl+O)"></button>
+      <button id="buildGroup" aria-label="Build 24/7" data-tip="Build 24/7" aria-description="Make a playlist for every day of a month"></button>
+      <button id="browseLists" aria-label="View all" data-tip="View all" aria-description="Browse every playlist"></button>
+      <button id="saveGroup" aria-label="Save group" data-tip="Save group" aria-description="Save several playlists in one file"></button>
+      <button id="loadGroup" aria-label="Load group" data-tip="Load group" aria-description="Add the playlists of a group file"></button>
+      <button id="templates" aria-label="Templates" data-tip="Templates" aria-description="Save a day and use it again on chosen dates"></button>
+      <button id="copyDates" aria-label="Copy to dates" data-tip="Copy to dates" aria-description="Copy the open playlist to chosen dates"></button>
+    </div></div>
+    <div id="listDivider" role="separator" aria-orientation="vertical" aria-label="Playlist column width" aria-controls="lists" tabindex="0" title="Drag to resize playlists. Double-click to reset"></div>
+  </nav>
   <section id="playlist" aria-label="Open playlist"></section>
-  <aside id="side"><nav id="tabs" role="tablist"></nav><div id="panel"></div></aside>
+  <aside id="side" aria-labelledby="sectionTitle"><div id="sideDivider" role="separator" aria-orientation="vertical" aria-label="Settings panel width" aria-controls="side" tabindex="0" title="Drag to resize. Double-click to reset"></div><h2 id="sectionTitle"></h2><div id="panel"></div></aside>
 </main>
 <section id="dock" aria-label="Controls"></section>
-<footer id="status"></footer>
+<footer id="status" role="button" tabindex="0" title="Open monitoring and daily reports"></footer>
+<div id="itemMenu" popover="auto" role="menu" aria-label="Playlist item actions"></div>
 <div id="toasts" role="status" aria-live="polite"></div>
 <script src="../cg/draw.js"></script>
 <script src="plan.js"></script>
+<script src="schedule.js"></script>
+<script src="look.js"></script>
 <script src="lib.js"></script>
 <script src="icons.js"></script>
 <script src="editor.js"></script>
+<script src="templates.js"></script>
 <script src="captions.js"></script>
 <script src="files.js"></script>
 <script src="drag.js"></script>
+<script src="clip-graphics.js"></script>
 <script src="trim.js"></script>
 <script src="item.js"></script>
 <script src="sound.js"></script>
+<script src="target-manager.js"></script>
+<script src="multiview.js"></script>
+<script src="workspace.js"></script>
+<script src="playlist-tools.js"></script>
+<script src="schedule-tools.js"></script>
+<script src="timeline.js"></script>
+<script src="relink-folder.js"></script>
+<script src="playout.js"></script>
+<script src="playlist-insights.js"></script>
+<script src="safety.js"></script>
+<script src="titles.js"></script>
+<script src="shortcuts.js"></script>
+<script src="monitoring.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

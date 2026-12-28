@@ -9,6 +9,8 @@ const ICONS = {
   graphic: 'M4 5h16v14H4zM7 15h10M7 12h6', logo: 'M4 5h16v14H4zM5 17l5-5 3 3 3-3 4 4M15.5 9h.01', text: 'M5 7V5h14v2M12 5v14M9 19h6', endLive: 'M4 7h11v10H4zM15 11l5-3v8l-5-3M3 3l18 18', schedule: 'M12 4a8 8 0 1 0 .01 0zM12 8v4.5l3 2',
   about: 'M12 3.5a8.5 8.5 0 1 0 .01 0zM12 11v5.5|f:M12 6.8a1.1 1.1 0 1 0 .01 0z',
   desk: 'M4 5h10M4 10h7M4 15h5M4 20h5M13 20l1-4 6-6 3 3-6 6z', undo: 'M9 6L4 10l5 4M4 10h10a5 5 0 0 1 0 10h-3', redo: 'M15 6l5 4-5 4M20 10H10a5 5 0 0 0 0 10h3', folder: 'M3.5 19V5h6l2 2.5h9V19z', sound: 'M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-.01-1zM19 16a2.5 2.5 0 1 1-.01-1z', newFile: 'M13 4H5v16h14V9zM13 4v5h6',
+  grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', group: 'M7 3h13v11M4 7h13v13H4zM10.5 10v6M8 13.5l2.5 2.5 2.5-2.5', ungroup: 'M7 3h13v11M4 7h13v13H4zM10.5 17v-6M8 13.5l2.5-2.5 2.5 2.5',
+  template: 'M4 4h16v5H4zM4 12h7v8H4zM14 12h6v8h-6z', dates: 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M12 12.5v5M9.5 15h5', days: 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M8 13.5h.01M12 13.5h.01M16 13.5h.01M8 16.8h.01M12 16.8h.01', down: 'M6 9l6 6 6-6',
   channel: 'M4 7h16v11H4zM8 21h8M12 9.5v6M9 12.5h6', settings: 'M4 7h9M17 7h3M4 12h3M11 12h9M4 17h9M17 17h3M15 5v4M9 10v4M15 15v4', switch: 'M5 8h13l-3-3M19 16H6l3 3'
 };
 const icon = name => {

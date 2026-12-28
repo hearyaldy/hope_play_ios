@@ -66,7 +66,10 @@ Section
   File /r "${APP}\*.*"
   SetCompress off
   SetOutPath "$INSTDIR\resources\app\models"
+  ; Large and rarely changed. Leaving it alone makes an update shorter.
+  SetOverwrite ifdiff
   File "${MODEL}"
+  SetOverwrite on
   !ifndef FAST
   SetCompress auto
   !endif

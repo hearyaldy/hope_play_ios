@@ -8,10 +8,6 @@ const NOW = 9223372036854775807n;                    // NDIlib_send_timecode_syn
 
 function findLibrary() {
   const dirs = ['NDI_RUNTIME_DIR_V6', 'NDI_RUNTIME_DIR_V5', 'NDILIB_REDIST_FOLDER'].map(k => process.env[k]).filter(Boolean);
-  if (process.platform === 'darwin') {
-    dirs.push('/Library/NDI Runtime/lib/macOS', '/usr/local/lib', '/opt/homebrew/lib');
-    return dirs.map(d => path.join(d, 'libndi.dylib')).find(f => fs.existsSync(f));
-  }
   const pf = process.env.ProgramFiles || 'C:\\Program Files';
   dirs.push(path.join(pf, 'NDI', 'NDI 6 Runtime', 'v6'), path.join(pf, 'NDI', 'NDI 6 Tools', 'Runtime'), path.join(pf, 'NDI', 'NDI 5 Runtime', 'v5'));
   return dirs.map(d => path.join(d, 'Processing.NDI.Lib.x64.dll')).find(f => fs.existsSync(f));

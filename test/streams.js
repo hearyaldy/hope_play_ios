@@ -4,6 +4,7 @@ const { spawn, spawnSync, fork, execFile } = require('child_process');
 const fs = require('fs'), path = require('path'), os = require('os'), assert = require('assert');
 const { findTools } = require('../src/engine/tools');
 const { probe } = require('../src/engine/probe');
+const { probeGpu } = require('../src/engine/gpu'); let gpu;
 const { ffmpeg, ffprobe } = findTools();
 const dir = fs.mkdtempSync(path.join(process.env.TEST_TMP || os.tmpdir(), 'mc-streams-'));
 const P = n => path.join(dir, n), sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -28,7 +29,7 @@ function channel(config) {
       c.p.send({ t: 'sprites', id, replace: true, layers: [{ id: 'e', order: 0, kind: 'static', x: 40, y: 40, w: 120, h: 120, opacity: 1, rgba: box }] });
     }
   });
-  c.p.send({ t: 'init', config, env: { ffmpeg, preview: true } });
+  c.p.send({ t: 'init', config, env: { ffmpeg, gpu, preview: true } });
   c.cmd = (cmd, x = {}) => c.p.send({ t: 'cmd', cmd, ...x });
   return c;
 }
@@ -54,6 +55,7 @@ async function sync(f) {
 
 (async () => {
   console.log('Working in', dir);
+  gpu = await probeGpu(ffmpeg); console.log('Graphics:', gpu.encoders.join(' ') || 'none', '/ decode', gpu.decode || 'CPU');
   await Promise.all([make('red.mp4', 'red', '1920x1080', 25, 5), make('green.mp4', 'lime', '1280x720', 30, 5), make('blue.mkv', 'blue', '640x480', 24, 5),
     make('yellow.mp4', 'yellow', '1280x720', 25, 4), make('mag.mp4', 'magenta', '1280x720', 50, 40), make('cyan.mp4', 'cyan', '1280x720', 25, 40, ['-g', '25']),
     ff(['-f', 'lavfi', '-i', 'color=blue:s=1280x720:r=25:d=3', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', P('silent.mp4')])]);

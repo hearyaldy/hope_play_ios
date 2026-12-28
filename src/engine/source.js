@@ -1,6 +1,7 @@
 'use strict';
 const { spawn } = require('child_process');
 const { redact } = require('./encoder');
+const { decodeArgs } = require('./gpu');
 const { frameSize, blackFrame, previewRGBA } = require('./frames');
 
 // RTMP inputs may have the stream key in a field of its own.
@@ -10,8 +11,8 @@ const liveUrl = c => { const u = String(c.url || '').trim(), k = String(c.key ||
 // Decodes one clip or live input to raw frames and 48 kHz stereo s16 audio.
 // take(n) returns {video, audio}, null when data is late, or 'end'.
 class FFSource {
-  constructor({ ffmpeg, clip, fmt, pool, offset = 0, live = false, loudnorm = false, log = () => {} }) {
-    Object.assign(this, { ffmpeg, clip, fmt, pool, offset, live, loudnorm, log });
+  constructor({ ffmpeg, clip, fmt, pool, offset = 0, live = false, loudnorm = false, hw = '', log = () => {} }) {
+    Object.assign(this, { ffmpeg, clip, fmt, pool, offset, live, loudnorm, hw, log });
     this.size = frameSize(fmt.w, fmt.h);
     this.info = clip.info || {};
     this.guarded = live && !!clip.listen && isRtmp(clip.url) && !!clip.key;   // we check the sender's key
@@ -20,6 +21,7 @@ class FFSource {
     this.noAudio = live ? clip.hasAudio === false : this.still || this.info.hasAudio === false;
     const span = this.still ? (clip.duration || 10) : (clip.out || this.info.duration || 0) - (clip.in || 0);
     this.span = live ? 0 : Math.max(0, span - offset);
+    this.ahead = Math.min(40, Math.max(10, Math.floor(130e6 / this.size)));     // frames kept ready while on air: 1.6 s at 1080p25
     this.totalFrames = Math.round(this.span * fmt.num / fmt.den);
     this.played = 0; this.last = null; this.black = null; this.failed = false; this.closed = false; this.err = '';
     this.lastData = 0; this.retry = null;
@@ -48,6 +50,7 @@ class FFSource {
     } else {
       if (tin > 0) a.push('-ss', tin.toFixed(3));
       if (!this.still && this.span > 0 && clip.out) a.push('-t', this.span.toFixed(3));
+      if (!this.noVideo && !this.still) a.push(...decodeArgs(this.info, this.hw));
       a.push('-i', clip.path);
     }
     if (!this.noVideo) {
@@ -101,7 +104,13 @@ class FFSource {
       if (/matches no streams/i.test(this.err) && !this.noAudio && this.clip.hasAudio !== false) this.noAudio = true;
       if (this.err) this.log('warn', `Live input "${this.clip.name}": ${redact(this.err, { key: this.clip.key })}`);
       this.retry = setTimeout(() => { if (!this.closed) { this.reset(); this.spawn(); } }, 1000);
-    } else if (!this.got && !(this.noVideo && this.aBytes)) this.failed = true;
+    } else if (code && this.got) {
+      // Drain already decoded frames before handing recovery to the channel.
+      this.decodeError = true;
+    } else if (!this.got && !(this.noVideo && this.aBytes)) {
+      if (this.hw && !this.still && !this.noVideo) { this.hw = ''; this.reset(); this.spawn(); }     // the graphics card could not: try the CPU once
+      else this.failed = true;
+    }
   }
   onVideo(chunk) {
     const now = Date.now();
@@ -134,7 +143,7 @@ class FFSource {
     }
     const audioOk = this.aEOF || this.aBytes > fb * 3;
     const [, v, , a] = this.proc.stdio;
-    const holdV = (this.vq.length >= 10 && audioOk) || this.vq.length >= 90;
+    const holdV = (this.vq.length >= (this.played ? this.ahead : 10) && audioOk) || this.vq.length >= 90;
     if (holdV !== v.isPaused()) holdV ? v.pause() : v.resume();
     const holdA = this.aBytes > 192000 * 6 && (this.vq.length > 2 || this.vEOF);
     if (holdA !== a.isPaused()) holdA ? a.pause() : a.resume();

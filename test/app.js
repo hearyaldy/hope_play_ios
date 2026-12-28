@@ -53,8 +53,10 @@ const until = async (f, ms = 8000) => { const t = Date.now(); while (Date.now() 
   // Second channel with its own list and target.
   await ev(`document.querySelector('#addChannel').click()`); await until(() => ev('S.channels.length === 2 && S.channels[1].id === chId'));
   await ev(`patch({ name: 'Movies', format: { width: 1280, height: 720, fps: '25' }, captions: { on: true, size: 5, position: 'bottom', margin: 8, look: 'box', color: '#ffffff' }, playlists: [{ ...newList('Films'), items: [{ ...added.clips[1], id: 'm1' }] }], targets: [{ id: 't', name: 'Recorder', type: 'file', url: ${J(P('out2'))}, enabled: true }, { id: 'k', name: 'YouTube', type: 'rtmp', url: 'rtmp://127.0.0.1:19998/live', key: 'topsecretkey', enabled: false }] }); choose(chId)`);
-  await sleep(800); await ev(`document.querySelector('#air').click()`);
-  await ev('choose(S.channels[0].id); tab = "Targets"; panel()'); await ev(`document.querySelector('#air').click()`);
+  // The checks before air may list warnings; go on air anyway.
+  const air = async () => { await ev(`document.querySelector('#air').click()`); await until(() => ev(`(() => { const d = document.querySelector('dialog[open]'), b = d && [...d.querySelectorAll('button')].find(b => b.textContent === 'Go on air anyway'); if (b) b.click(); return !d || !!b; })()`), 12000); };
+  await sleep(800); await air();
+  await ev('choose(S.channels[0].id); tab = "Targets"; panel()'); await air();
   check('both channels on air', await until(() => ev(`S.channels.every(c => live.get(c.id)?.onAir && Object.values(live.get(c.id).targets).every(t => t.state === 'live'))`), 15000), await ev('JSON.stringify(S.channels.map(c => live.get(c.id)?.targets))'));
   await ev(`cmd('graphic', { id: 'tick', on: true }); cmd('graphic', { id: 'lt', on: true })`);
   check('graphics follow their buttons', await until(() => ev('st().graphics.length === 4')));
@@ -84,7 +86,10 @@ const until = async (f, ms = 8000) => { const t = Date.now(); while (Date.now() 
 
   // Every dialog opens and closes without errors.
   for (const f of ['editTarget()', 'editTarget(ch().targets[0])', 'editEvent()', 'editItem(openList().items[0])', 'addList()', 'editList(openList())', 'catDialog()', 'editInput()', 'setup(ch())']) { await ev(`${f}; void 0`); await until(() => ev(`!!document.querySelector('dialog')`)); if (f === 'editEvent()') await c.shot('3-event.png'); if (f === 'editTarget()') await c.shot('4-target.png'); await ev(`document.querySelectorAll('dialog').forEach(d => d.close())`); }
-  for (const t of await ev('TABS')) { await ev(`tab = ${J(t)}; panel()`); }
+  for (const t of await ev('Object.keys(sections)')) {
+    await ev(`sectionsBtn.click(); sectionMenu.querySelector('[data-section="' + ${J(t)} + '"]').click()`);
+    check('opens ' + t, await ev(`document.querySelector('#sectionTitle').textContent === ${J(t)} && !sectionMenu.matches(':popover-open')`));
+  }
   await ev(`tab = 'Graphics'; panel()`); await sleep(300); await c.shot('5-graphics.png');
 
   // Ad break now, then resume.
@@ -101,7 +106,7 @@ const until = async (f, ms = 8000) => { const t = Date.now(); while (Date.now() 
 
   // Captions panel, automatic captions and the editor, while both channels are on air.
   await ev(`patchList('tue', { items: [...ch().playlists[1].items, { id: 'talk', type: 'file', title: 'Talk', path: ${JSON.stringify(P('Talk.mp4'))}, info: { duration: 3, hasVideo: true, hasAudio: true, height: 360, width: 640 }, disabled: true }] }); openId.set(chId, 'tue'); playlist(); sel.clear(); sel.add('talk'); anchor = 'talk'; tab = 'Captions'; panel(); capRefresh()`);
-  check('a clip with a caption file is marked', await until(() => ev("document.querySelector('#rows tr[data-id=tu1] .cc') && !document.querySelector('#rows tr[data-id=talk] .cc')"), 4000));
+  check('a clip with a caption file is marked', await until(() => ev("(() => { const marked = id => [...document.querySelectorAll('#rows tr[data-id=' + id + '] .cc')].some(e => e.textContent === 'CC'); return marked('tu1') && !marked('talk'); })()"), 4000));
   if (model) {
     await ev("[...document.querySelectorAll('#panel button')].find(b => b.textContent.startsWith('Caption 1')).click()");
     const made = await until(() => fs.existsSync(P('Talk.en.srt')), 25000), txt = made ? fs.readFileSync(P('Talk.en.srt'), 'utf8') : '';

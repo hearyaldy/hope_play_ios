@@ -69,7 +69,7 @@ class Captioner {
       });
       p.on('error', e => end(() => no(e)));
       p.on('exit', () => end(() => j.cancelled ? ok([]) : no(new Error('The speech process stopped'))));
-      p.send({ ffmpeg: this.tools().ffmpeg, file: j.path, model: m, lang: j.lang, gpu });
+      p.send({ ffmpeg: this.tools().speech || this.tools().ffmpeg, file: j.path, model: m, lang: j.lang, gpu });
     });
   }
 }

@@ -1,0 +1,106 @@
+/* Shared section colors in the playout, monitoring and editing windows. */
+:root {
+  --navigation:#172a43;
+  --monitor:#0c1624;
+  --library:#22233e;
+  --library-head:#302f51;
+  --order:#151e2b;
+  --order-head:#21334a;
+  --inspector:#102e34;
+  --inspector-head:#19414a;
+  --controls:#121f31;
+}
+#top {background:var(--navigation);border-color:#365371}
+#onair,#wall {background:var(--monitor)}
+#cue .monitorLabel {background:#303056e8;color:#e0dcff}
+.screen .monitorLabel {background:#173d56e8;color:#c7ebff}
+#lists,#media {background:var(--library);border-color:#47476c}
+#lists .scroll::before {color:#cecbff}
+.relinkPath,.relinkResults {overflow-wrap:anywhere}
+.relinkResults {max-height:48vh;overflow:auto}
+.relinkResults p {padding:5px;border-bottom:1px solid var(--line)}
+#media #openLibrary,#draftRelink {padding:5px 3px;font-size:12px}
+#openLibrary {background:#394775;border-color:#657db9}
+.dlg.library {width:min(1100px,94vw);height:86vh;grid-template-rows:auto auto auto auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);gap:9px}
+.libFilters {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:9px;background:var(--library);border-radius:6px}
+.libFilters label {display:flex;align-items:center;gap:4px}
+.libFilters :is(input,select) {min-width:0;width:100%}
+.libList {overflow:auto}
+.libFile {display:grid;grid-template-columns:20px 84px minmax(0,1fr) 155px 78px 167px 85px;align-items:center;gap:8px;padding:8px;border-bottom:1px solid var(--line);font-size:13px}
+.libFile:hover,.libFile:has(:checked) {background:#253c55}
+.libFile .cut {display:block}
+.libFile .warn {color:var(--amber)}
+.libThumb .pic {display:grid;place-items:center;height:48px;background:#10131d;border-radius:4px;overflow:hidden}
+.libThumb img {width:84px;height:48px;object-fit:contain}
+.libThumb .ic {width:24px;stroke:var(--dim);fill:none}
+.libThumb .num {font-size:10px}
+.libThumb img + .num,.libThumb .ic + .num {display:none}
+.frames {display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.frames img {display:block;width:100%;height:126px;object-fit:contain;background:black;margin-bottom:4px}
+#listSearch {background:#16182e;border-color:#48496c}
+#lists .tools,#lists > div:has(.groupTools),#media .head,#media .foot {background:var(--library-head);border-color:#484b72}
+#lists .groupTools button,#listBody .tools button {background:#353658;border-color:#52547e}
+#lists :is(.groupTools,.tools) button:hover {background:#464971}
+#buildGroup {color:#c5dfff}
+#lists .pl.open {background:#313d69;border-color:#6378ae}
+#lists .pl.open .dim {color:#ced9ed}
+#lists .pl:has(> svg) {position:relative;outline:2px solid #ed4557;outline-offset:-2px}
+#lists .pl:has(> svg):focus-visible {box-shadow:0 0 0 2px var(--blue)}
+#lists .pl > svg {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#lists .pl > svg rect {
+  x:1px;y:1px;width:calc(100% - 2px);height:calc(100% - 2px);rx:5px;
+  fill:none;stroke:#ffc1bc;stroke-width:2px;stroke-linecap:round;
+  stroke-dasharray:16 84;animation:playlist-run 2.4s linear infinite;
+}
+@keyframes playlist-run {to {stroke-dashoffset:-100}}
+/* Runs even when Windows is set to show no animations: it tells the operator what is playing. */
+#playlist {background:var(--order)}
+#playlist .tools,#playlist .plan,#playlist .foot {background:var(--order-head);border-color:#354d67}
+#rows th {background:#1a293b;color:#c1d5ed}
+#rows tr:nth-child(even):not(.sel,.now,.gap,.cutin):not(:hover) td {background:#1a2535}
+#rows tr.now.sel td {background:#5a2a35}
+#rows .empty {background:#111b28}
+#side,#view {background:var(--inspector);border-color:#31555e;--line:#31515b;--dim:#b3ced3}
+#sectionTitle {background:var(--inspector-head);color:#d8f8fb}
+#sectionTitle .ic {stroke:#8fdce8}
+#panel :is(.sourcePicker,.sourceCard) {background:#16373f}
+#dock {background:var(--controls);border-color:#344d69}
+#quick {background:#101928}
+#quick .dockgroup {border-radius:6px;padding-inline:7px;background:#162f3b}
+#quick .dockgroup:nth-child(2) {background:#272944}
+#quick .dockgroup:nth-child(3) {background:#1e3049}
+#quick .dockgroup h3 {color:#c9d9f0}
+#status {background:#0a1320;border-color:#293b53}
+#calendar {background:#101a2a}
+.weekdays {color:#b8d5f5}
+.day {background:#1b293c}
+.day.today {background:#233e5c}
+.monitorTile:not(.fault):not(:hover) {background:#1a2e46;border-color:#354f6c}
+
+/* Channel colors, shortcuts and density */
+.chan {position:relative}
+.chan.tinted::after,.monitorTile.tinted::before {content:"";background:var(--channel);height:4px;border-radius:3px}
+.chan.tinted::after {position:absolute;inset:-1px 8px auto}
+.monitorTile.tinted {grid-template-rows:auto auto minmax(0,1fr) auto}
+body.tinted #onair {border-top:4px solid var(--channel)}
+.tinted :is(#channelName,#airChannel) {text-decoration:underline 3px var(--channel);text-underline-offset:4px}
+.swatches {display:flex;gap:5px;flex-wrap:wrap}
+.swatches button {width:28px;height:28px;padding:0}
+.swatches button:hover:not(:disabled) {filter:brightness(1.15)}
+.swatches button[aria-pressed=true] {outline:2px solid var(--text);outline-offset:1px}
+.shortcuts {display:grid;gap:4px;max-height:54vh;overflow:auto;padding:2px}
+.shortcuts [data-shortcut] {min-width:110px}
+body[data-density=compact] #rows td {height:28px;padding-block:2px}
+body[data-density=compact] #rows th {padding-block:4px}
+body[data-density=compact] :is(#lists .pl,.sourceCard) {padding:4px 6px}
+body[data-density=compact] #panel {gap:8px;padding:8px}
+body[data-density=compact] #playlist .tools {padding-block:4px}
+body[data-density=compact] #playlist .tools .ib {padding-block:3px 2px}
+body[data-density=compact] #playlist .tools .ic {width:18px;height:18px}
+body[data-density=compact] #dock {min-height:80px;padding-block:5px}
+body[data-density=large] {font-size:15px}
+body[data-density=large] #rows td {height:50px;font-size:16px}
+body[data-density=large] :is(#panel,.dlg,dialog form) button {padding:8px 12px}
+body[data-density=large] .orderTools button {font-size:14px}
+body[data-density=large] :is(#lists .pl b,#lists .pl .dim,.tag,.timer span) {font-size:14px}
+body[data-density=large] :is(#quick .ib,.transport .ib) {font-size:14px}

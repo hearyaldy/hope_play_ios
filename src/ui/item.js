@@ -21,6 +21,8 @@ function category(i, c = ch()) {
 }
 // The form for one item. Gives the new item, 'remove', or null.
 function itemForm(i, c) {
+  // The playlist editor window has no channel, so no graphics to place. What is already on the item stays.
+  const channel = c || ch(), graphics = channel.graphics;
   const img = i.info && i.info.image, file = i.type === 'file', sheet = file && !img && i.info && i.info.duration > 0;
   return formDialog(describe(i, c)[0], [
     i.type !== 'block' && { key: 'title', label: 'Title', required: true },
@@ -31,5 +33,5 @@ function itemForm(i, c) {
     file && !img && !sheet && { key: 'in', label: 'Start point (trim)', type: 'dur' }, file && !img && !sheet && { key: 'out', label: 'End point (trim)', type: 'dur' },
     file && !img && i.info.hasAudio !== false && { key: 'gain', label: 'Volume (dB)', type: 'number', min: -40, max: 20, step: .5 },
     file && { key: 'isAd', label: 'This is an ad (logged as an ad, and can hide graphics)', type: 'check' }, { key: 'disabled', label: 'Skip this item', type: 'check' }
-  ].filter(Boolean), { category: '', ...i }, { remove: 'Remove', ...(sheet ? { cls: 'sheet', extra: v => trimmer(i, v) } : {}) });
+  ].filter(Boolean), { category: '', ...i }, { remove: 'Remove', ...(sheet ? { cls: 'sheet', extra: v => trimmer(i, v, graphics && channel) } : graphics && (img || i.type === 'live') ? { extra: v => stillGraphics(v, graphics) } : {}) });
 }

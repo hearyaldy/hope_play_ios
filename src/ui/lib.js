@@ -47,7 +47,7 @@ function formDialog(title, fields, value, { save = 'Save', remove, extra, cls } 
     const v = clone(value), more = extra ? extra(v) : null; let result = null;
     const boxes = h('div', { class: 'fields' }), error = h('p', { class: 'err', role: 'alert' });
     const rows = new Map();
-    const refresh = () => fields.forEach(f => { rows.get(f).hidden = !!(f.when && !f.when(v)); rows.get(f).style.display = f.when && !f.when(v) ? 'none' : ''; });
+    const refresh = () => { fields.forEach(f => { rows.get(f).hidden = !!(f.when && !f.when(v)); rows.get(f).style.display = f.when && !f.when(v) ? 'none' : ''; }); if (more?.refresh) more.refresh(); };
     const control = f => {
       const set = x => { v[f.key] = x; refresh(); };
       if (f.type === 'check') return h('input', { type: 'checkbox', checked: !!v[f.key], onchange: e => set(e.target.checked) });
@@ -64,7 +64,7 @@ function formDialog(title, fields, value, { save = 'Save', remove, extra, cls } 
         return h('div', { class: 'row' }, i, h('button', { type: 'button', onclick: async () => { const p = await call(f.type === 'folder' ? 'pick:folder' : 'pick:file', f.filter); if (p) { i.value = p; set(p); } } }, 'Browse'));
       }
       const id = uid();
-      return [h('input', { type: f.type === 'password' ? 'password' : 'text', value: v[f.key] ?? '', placeholder: f.placeholder || '', list: f.suggest ? id : undefined, spellcheck: false, autocomplete: 'off', oninput: e => set(e.target.value) }),
+      return [h('input', { type: ['password', 'month', 'date'].includes(f.type) ? f.type : 'text', value: v[f.key] ?? '', placeholder: f.placeholder || '', list: f.suggest ? id : undefined, spellcheck: false, autocomplete: 'off', oninput: e => set(e.target.value) }),
         f.suggest && h('datalist', { id }, f.suggest.map(s => h('option', { value: s })))];
     };
     for (const f of fields) {
@@ -72,7 +72,7 @@ function formDialog(title, fields, value, { save = 'Save', remove, extra, cls } 
       rows.set(f, r); boxes.append(r);
     }
     refresh();
-    const form = h('form', { onsubmit: e => {
+    const form = h('form', { oninput: () => { error.textContent = ''; }, onsubmit: e => {
       e.preventDefault();
       for (const f of fields) {
         if (f.when && !f.when(v)) continue;
@@ -86,6 +86,7 @@ function formDialog(title, fields, value, { save = 'Save', remove, extra, cls } 
       remove && h('button', { type: 'button', class: 'left', onclick: () => { result = 'remove'; d.close(); } }, remove),
       h('button', { type: 'button', onclick: () => d.close() }, 'Cancel'), h('button', { class: 'primary' }, save)));
     const d = modal(form, cls);
+    if (more?.refresh) more.refresh();
     d.addEventListener('close', () => { if (more) more.close(); ok(result); });
   });
 }

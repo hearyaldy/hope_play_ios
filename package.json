@@ -1,7 +1,7 @@
 {
   "name": "hope-play",
   "productName": "Hope Play",
-  "version": "0.9.0",
+  "version": "0.11.1",
   "description": "Multi-channel broadcast playlist playout with independent encoder targets",
   "author": "Heary Healdy Sairin, Hope Channel Southeast Asia",
   "main": "src/main/main.js",
@@ -9,8 +9,9 @@
   "scripts": {
     "start": "electron .",
     "icon": "electron tools/make-icon.js",
+    "ffmpeg": "node tools/get-ffmpeg.js",
     "installer": "node tools/build-installer.js",
-    "test": "node --test test/unit/",
+    "test": "node --test \"test/unit/*.test.js\"",
     "test:streams": "node test/streams.js"
   },
   "dependencies": {
