@@ -170,7 +170,7 @@ const handlers = {
   about: () => new Promise(ok => execFile(tools.ffmpeg || 'ffmpeg', ['-version'], { windowsHide: true, timeout: 5000 }, (e, o) => ok({ version: app.getVersion(), developer: require('../../package.json').author, electron: process.versions.electron, ffmpeg: ((/^ffmpeg version (\S+)/.exec(o || '') || [])[1] || '').replace(/-www\.gyan\.dev$/, '') }))),
   'folder:list': folderList,
   'media:info': mediaInfo,
-  init: () => ({ channels: store.data.channels, settings: store.data.settings, tools, warning: store.warning, last: Object.fromEntries([...engines].map(([k, e]) => [k, e.last])) }),
+  init: () => ({ channels: store.data.channels, settings: store.data.settings, tools, platform: process.platform, warning: store.warning, last: Object.fromEntries([...engines].map(([k, e]) => [k, e.last])) }),
   'channel:add': () => { const c = newChannel(store.data.channels.length + 1); store.data.channels.push(c); store.save(); engines.set(c.id, new Engine(c)); return c; },
   'channel:remove': id => { const e = engines.get(id); if (e) e.close(); engines.delete(id); store.data.channels = store.data.channels.filter(c => c.id !== id); store.save(); },
   'channel:patch': ({ id, patch }) => {
@@ -211,10 +211,20 @@ const handlers = {
     fs.writeFileSync(part, JSON.stringify({ version: 1, loop, next, items, blocks: blocks.filter(b => used.has(b.id)) }, null, 1)); fs.renameSync(part, r.filePath);
     return { file: r.filePath, mtime: fs.statSync(r.filePath).mtimeMs, name: path.basename(r.filePath, path.extname(r.filePath)) };
   },
-  devices: () => new Promise(ok => execFile(tools.ffmpeg, ['-hide_banner', '-list_devices', 'true', '-f', 'dshow', '-i', 'dummy'], { windowsHide: true, timeout: 10000 }, (e, o, err) => {
-    const f = t => [...String(err).matchAll(new RegExp(`"([^"]+)" \\((?:[^)]*, )?${t}`, 'g'))].map(m => m[1]);
-    ok({ video: f('video'), audio: f('audio') });
-  })),
+  devices: () => new Promise(ok => {
+    const mac = process.platform === 'darwin';
+    const args = mac ? ['-hide_banner', '-f', 'avfoundation', '-list_devices', 'true', '-i', ''] : ['-hide_banner', '-list_devices', 'true', '-f', 'dshow', '-i', 'dummy'];
+    execFile(tools.ffmpeg, args, { windowsHide: true, timeout: 10000 }, (e, o, err) => {
+      if (mac) {
+        const s = String(err), names = block => [...block.matchAll(/\[\d+\] (.+)/g)].map(m => m[1].trim());
+        const [, vid = '', aud = ''] = /video devices:([\s\S]*?)(?:AVFoundation audio devices:([\s\S]*))?$/.exec(s) || [];
+        ok({ video: names(vid), audio: names(aud) });
+      } else {
+        const f = t => [...String(err).matchAll(new RegExp(`"([^"]+)" \\((?:[^)]*, )?${t}`, 'g'))].map(m => m[1]);
+        ok({ video: f('video'), audio: f('audio') });
+      }
+    });
+  }),
   addresses: () => Object.values(os.networkInterfaces()).flat().filter(a => a.family === 'IPv4' && !a.internal && !a.address.startsWith('169.254.')).map(a => a.address),
   'ndi:find': () => new Promise(ok => execFile(process.execPath, [path.join(__dirname, '../engine/ndi.js')], { env: nodeEnv, windowsHide: true, timeout: 10000 }, (e, o) => { try { ok(JSON.parse(o)); } catch (x) { ok({ sources: [], error: 'The NDI search failed' }); } })),
   'image:read': readImage,
