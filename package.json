@@ -11,6 +11,7 @@
     "icon": "electron tools/make-icon.js",
     "ffmpeg": "node tools/get-ffmpeg.js",
     "installer": "node tools/build-installer.js",
+    "mac": "node tools/build-mac.js",
     "test": "node --test \"test/unit/*.test.js\"",
     "test:streams": "node test/streams.js"
   },

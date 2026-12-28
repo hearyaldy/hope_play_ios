@@ -228,6 +228,10 @@ Search by playlist or group name, or use **View all** to browse in List, Table o
 
 The installer contains GPL builds of FFmpeg from https://www.gyan.dev/ffmpeg, with their licenses and READMEs: 8.0.1 for video, because later ones need a driver that older NVIDIA cards cannot install, 9.1 for making captions, and 4.4 to encode when the NVIDIA driver is older than 570. The setup file is not signed, so Windows warns about an unknown publisher.
 
+## Building the macOS app
+
+`npm install`, then `npm run mac` writes `Hope Play.app` and a `.dmg` to `dist`, renaming and re-signing Electron's own build so the Dock, the menu bar and Spotlight all show "Hope Play" rather than "Electron". FFmpeg is not bundled — install it separately (`brew install ffmpeg`) on any Mac that runs the app. The app is ad-hoc signed, not notarized with an Apple Developer account, so Gatekeeper calls it "unidentified developer"; right-click it and choose Open the first time, the same way the Windows setup file is unsigned and triggers a similar warning there.
+
 ## Tests
 
 - `npm test`: logic
