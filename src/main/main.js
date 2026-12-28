@@ -1,6 +1,6 @@
 'use strict';
 const { app, BrowserWindow, ipcMain, dialog, shell, safeStorage, powerSaveBlocker, screen, Menu } = require('electron');
-const { fork, execFile } = require('child_process');
+const { fork, execFile, spawn } = require('child_process');
 const { randomUUID } = require('crypto');
 const fs = require('fs');
 const os = require('os');
@@ -421,6 +421,24 @@ const handlers = {
     const changed = t.ffmpeg !== tools.ffmpeg; tools = t;
     return { tools, restart: changed || 'sdiFfmpeg' in s };
   },
+  'ffmpeg:recheck': () => { tools = findTools(store.data.settings.ffmpegDir); return { tools }; },
+  // Runs "brew install ffmpeg" for someone without it, rather than sending them to a terminal.
+  // Homebrew itself is not installed here: that needs a shell script run with the user watching it,
+  // which an app prompt should not do silently.
+  'ffmpeg:install': () => new Promise((resolve, reject) => {
+    if (process.platform !== 'darwin') { reject(new Error('Installing FFmpeg from here only works on macOS.')); return; }
+    const brew = ['/opt/homebrew/bin/brew', '/usr/local/bin/brew'].find(p => fs.existsSync(p));
+    if (!brew) { reject(new Error('Homebrew was not found. Install it from brew.sh, then try again.')); return; }
+    const proc = spawn(brew, ['install', 'ffmpeg'], { env: process.env });
+    proc.stdout.on('data', d => ui('ffmpegInstall', String(d)));
+    proc.stderr.on('data', d => ui('ffmpegInstall', String(d)));
+    proc.on('error', reject);
+    proc.on('close', code => {
+      tools = findTools(store.data.settings.ffmpegDir);
+      if (code === 0 && tools.ffmpeg) resolve({ tools });
+      else reject(new Error('The install did not finish. Install FFmpeg yourself and set its folder in Settings.'));
+    });
+  }),
   'captions:status': async paths => ({ ...captioner.state(), files: Object.fromEntries(await Promise.all(paths.map(async p => { const f = await captions.find(p); return [p, f ? path.basename(f.file) : '']; }))) }),
   'captions:make': ({ clips, force }) => captioner.add(clips, force),
   'captions:cancel': p => captioner.cancel(p),

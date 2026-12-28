@@ -899,6 +899,29 @@ $('#settings').onclick = async () => {
     { key: 'monitorOutput', label: 'Listen to channels on', type: 'select', options: await outputs(), hint: 'Only for listening on this PC. The broadcast is not affected.' }], { monitorOutput: '', ...S.settings });
   if (!r) return; const x = await call('settings', { ffmpegDir: r.ffmpegDir || '', sdiFfmpeg: r.sdiFfmpeg || '', monitorOutput: r.monitorOutput || '' }); if (x) { const paths = ['ffmpegDir', 'sdiFfmpeg'].some(k => (r[k] || '') !== (S.settings[k] || '')); S.settings = r; S.tools = x.tools; soundOutput(); toast(paths ? 'Saved. Restart the app to use the new paths.' : 'Saved'); }
 };
+let ffmpegInstallLog = null;
+api.on('ffmpegInstall', text => { if (ffmpegInstallLog) { ffmpegInstallLog.textContent += text; ffmpegInstallLog.scrollTop = ffmpegInstallLog.scrollHeight; } });
+function ffmpegDialog() {
+  const mac = S.platform === 'darwin';
+  const log = h('pre', { style: 'max-height:160px;overflow:auto;background:var(--console);padding:8px;border-radius:6px;font-size:12px;white-space:pre-wrap;display:none' });
+  const install = h('button', { class: 'primary' }, mac ? 'Install with Homebrew' : 'Open Settings');
+  const recheck = h('button', null, "I installed it — check again");
+  const d = modal(h('div', { class: 'dlg' }, h('h2', null, 'FFmpeg was not found'),
+    h('p', null, mac
+      ? 'Hope Play needs FFmpeg to encode and play video. Install it below, or run "brew install ffmpeg" yourself in Terminal, then click "check again".'
+      : 'Hope Play needs FFmpeg to encode and play video. Install it, then set its folder in Settings.'),
+    log,
+    h('div', { class: 'actions' }, h('button', { class: 'left', onclick: () => d.close() }, 'Later'), recheck, install)));
+  install.onclick = mac ? async () => {
+    install.disabled = true; recheck.disabled = true; log.style.display = ''; log.textContent = 'Installing…\n'; ffmpegInstallLog = log;
+    try { const r = await call('ffmpeg:install'); if (r) { S.tools = r.tools; toast('FFmpeg installed.'); d.close(); } }
+    finally { ffmpegInstallLog = null; install.disabled = false; recheck.disabled = false; }
+  } : () => { d.close(); $('#settings').onclick(); };
+  recheck.onclick = async () => {
+    const r = await call('ffmpeg:recheck');
+    if (r?.tools.ffmpeg) { S.tools = r.tools; toast('FFmpeg found.'); d.close(); } else toast('Still not found.', 'error');
+  };
+}
 api.on('status', s => { live.set(s.id, s); recordHealth(s); stripStatus(s.id); if (s.id === chId) update(); });
 api.on('system', x => { sys = x; statusBar(); refreshAlerts(); });
 api.on('inputPreview', p => {
@@ -915,6 +938,6 @@ document.addEventListener('dragover', e => e.preventDefault()); document.addEven
 (async () => {
   S = await call('init'); for (const [k, v] of Object.entries(S.last)) if (v) live.set(k, v);
   if (S.warning) toast(S.warning, 'error');
-  if (!S.tools.ffmpeg) toast('FFmpeg was not found. Set its folder in Settings.', 'error');
+  if (!S.tools.ffmpeg) ffmpegDialog();
   soundBar(); call('listen', []); choose(S.channels[0].id); setupWorkspace(); refreshOutlook(); askRecovery(S.recovery); updateNotice();
 })();
