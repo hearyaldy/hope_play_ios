@@ -1,5 +1,6 @@
 node_modules/
 models/
 dist/
+ffmpeg-mac/
 *.mcpl
 .DS_Store

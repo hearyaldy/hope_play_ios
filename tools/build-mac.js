@@ -15,6 +15,7 @@ const argArch = (process.argv.find(a => a.startsWith('--arch=')) || '').slice('-
 if (argArch && argArch !== 'all' && !ARCHES[argArch]) { console.error(`Unknown --arch "${argArch}". Use arm64, x64, or all.`); process.exit(1); }
 const arches = argArch && argArch !== 'all' ? [argArch] : Object.keys(ARCHES);
 const run = (cmd, args, opts) => execFileSync(cmd, args, { stdio: 'inherit', ...opts });
+if (!fs.existsSync(at('ffmpeg-mac/ffmpeg')) || !fs.existsSync(at('ffmpeg-mac/ffprobe'))) { console.error('Run "npm run ffmpeg:mac" first.'); process.exit(1); }
 
 // Electron's own npm package only ships the binary matching the machine that ran npm install, so
 // building for the other chip downloads that chip's official zip straight from the GitHub release
@@ -89,7 +90,9 @@ async function buildArch(arch) {
   for (const k of ['NSCameraUsageDescription', 'NSMicrophoneUsageDescription']) plistSet(`Set :${k} Hope Play uses this for live inputs you add.`);
 
   // App code: the same files the Windows installer ships, minus what Koffi only needs to compile.
-  for (const d of ['src', 'assets', 'node_modules/koffi', koffiPkg]) copy(at(d), d);
+  // ffmpeg-mac (from "npm run ffmpeg:mac") is the same x86_64 build for both chips: it runs
+  // natively on an Intel Mac and through Rosetta on Apple Silicon.
+  for (const d of ['src', 'assets', 'node_modules/koffi', koffiPkg, 'ffmpeg-mac']) copy(at(d), d === 'ffmpeg-mac' ? 'ffmpeg' : d);
   for (const d of ['vendor', 'doc']) fs.rmSync(path.join(out, 'Contents/Resources/app/node_modules/koffi', d), { recursive: true, force: true });
   fs.writeFileSync(path.join(out, 'Contents/Resources/app/package.json'), JSON.stringify({ name, productName, version, description, author, main }, null, 2));
 
@@ -130,6 +133,6 @@ async function buildArch(arch) {
 
 (async () => {
   for (const arch of arches) await buildArch(arch);
-  console.log('FFmpeg is not bundled: install it separately (e.g. "brew install ffmpeg") for the app to work.');
+  console.log('FFmpeg is bundled, but without Whisper support, so caption generation does not work in this build.');
   console.log('Unsigned: macOS will call it "unidentified developer" until it is notarized with an Apple Developer account.');
 })().catch(e => { console.error(e.message); process.exit(1); });

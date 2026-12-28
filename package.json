@@ -10,6 +10,7 @@
     "start": "electron .",
     "icon": "electron tools/make-icon.js",
     "ffmpeg": "node tools/get-ffmpeg.js",
+    "ffmpeg:mac": "node tools/get-ffmpeg-mac.js",
     "installer": "node tools/build-installer.js",
     "mac": "node tools/build-mac.js",
     "test": "node --test \"test/unit/*.test.js\"",
